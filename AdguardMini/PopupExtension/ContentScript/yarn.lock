@@ -17,10 +17,10 @@
     tldts "^5.7.112"
     zod "3.24.4"
 
-"@adguard/assistant@^4.4.13":
-  version "4.4.13"
-  resolved "https://registry.yarnpkg.com/@adguard/assistant/-/assistant-4.4.13.tgz#0c76580d0bfffacde73a7945d756f5473a85ffff"
-  integrity sha512-ATeccs1PSWg9yoqN/4SZ1L2UfTgEN375WEGw4uhHXVllPbjJkSjsr9Rk6tsRb6IvZT9YNOAP3R/kQfc0/opLbA==
+"@adguard/assistant@^4.4.17":
+  version "4.4.17"
+  resolved "https://registry.yarnpkg.com/@adguard/assistant/-/assistant-4.4.17.tgz#ceaa61e4551bc8773377226062770e82d338ef9d"
+  integrity sha512-4nfrOMLWQrq9kN0rja2mzx06BR/JqhTsK3Z7QbC2x8PeW9rJ+pllZQcAEVy4Wnavu/LgYookn8KjrNB3atuNTw==
 
 "@adguard/css-tokenizer@^1.2.0":
   version "1.2.0"

@@ -13,7 +13,7 @@
 		<key>UpdateMethod</key>
 		<string>npm</string>
 		<key>Version</key>
-		<string>4.4.13</string>
+		<string>4.4.17</string>
 	</dict>
 	<key>sentry</key>
 	<dict>
