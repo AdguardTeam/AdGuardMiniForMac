@@ -29,6 +29,21 @@
         }
     }
 
+    /* Doubled parent selector outranks `.Button` regardless of CSS order. */
+    & &_button {
+        border-radius: var(--border-radius-small);
+    }
+
+    &_button {
+        &:hover {
+            background-color: var(--background-main-hover);
+        }
+
+        &:active {
+            background-color: var(--background-main-pressed);
+        }
+    }
+
     &_action {
         border-bottom: 1px solid var(--neutral-blend-default);
         padding: var(--m-s);

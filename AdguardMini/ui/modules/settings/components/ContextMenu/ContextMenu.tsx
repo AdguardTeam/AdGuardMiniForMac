@@ -127,6 +127,7 @@ function ContextMenuComponent({ elements, reportBug, className, showReportBugToo
                 >
                     <Button
                         ariaLabel={translate('context.menu.report.problem')}
+                        className={s.ContextMenu_button}
                         icon="flag"
                         iconClassName={theme.button.grayIcon}
                         type="icon"
@@ -135,6 +136,7 @@ function ContextMenuComponent({ elements, reportBug, className, showReportBugToo
             ) : (
                 <Button
                     ariaLabel={translate('context.menu.more.options')}
+                    className={s.ContextMenu_button}
                     icon="context"
                     iconClassName={theme.button.grayIcon}
                     type="icon"
