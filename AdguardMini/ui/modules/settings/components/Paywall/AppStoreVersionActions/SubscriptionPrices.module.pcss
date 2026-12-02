@@ -5,9 +5,11 @@
 
 .SubscriptionPrices {
     &_btn {
-        max-width: 364px;
+        max-width: var(--paywall-column-width);
         text-align: left;
         display: flex;
+        align-items: center;
+        gap: var(--m-s);
         padding: 10px var(--m-xs);
         border-color: var(--neutral-blend-default);
         color: var(--neutral-dark-default);
@@ -15,15 +17,15 @@
         margin-bottom: var(--m-xs);
 
         &_icon {
-            margin: 0 auto;
+            flex-shrink: 0;
             color: var(--accent-main-default);
             opacity: 0;
         }
 
+        /* The mark keeps its 24px slot, so the label takes the rest of the row. */
         &_text {
-            max-width: 320px;
-            width: 320px;
-            margin: auto 0;
+            flex: 1 1 auto;
+            min-width: 0;
         }
 
         /* Only the selected plan is semibold; pinned so the button rule cannot override it. */
@@ -32,7 +34,7 @@
         }
 
         &__active {
-            background-color: var(--success-blend-default);
+            background-color: var(--accent-blend-default);
             border-color: var(--accent-main-default);
             color: var(--neutral-black-default);
 
@@ -45,8 +47,9 @@
             }
         }
 
+        /* Hover previews the selection one step stronger than the selected fill. */
         &:hover {
-            background-color: var(--success-blend-default);
+            background-color: var(--accent-blend-hover);
         }
     }
 

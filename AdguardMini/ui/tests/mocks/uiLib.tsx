@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 
 /*
  * Minimal UI-kit stand-ins for the tests: tests render real
@@ -15,33 +15,73 @@ import type { ComponentChildren } from 'preact';
 export type IconType = string;
 
 /**
- * Renders the icon name as an inert element.
+ * Renders the icon name as an inert element, forwarding the hidden state tests
+ * assert on.
  */
-export function Icon({ icon, className }: { icon: IconType; className?: string }) {
-    return <span className={className} data-icon={icon} />;
+export function Icon({
+    icon,
+    className,
+    ariaHidden,
+}: {
+    icon: IconType;
+    className?: string;
+    ariaHidden?: boolean;
+}) {
+    return <span aria-hidden={ariaHidden} className={className} data-icon={icon} />;
 }
 
 /**
- * Renders a button that forwards the click handler.
+ * Renders a button that forwards the click handler; `div` renders the
+ * non-`button` variant the paywall uses for long plan labels.
  */
 export function Button({
     onClick,
     icon,
     ariaLabel,
+    ariaChecked,
+    role,
     className,
+    div,
     children,
 }: {
     onClick?(): void;
     icon?: IconType;
     iconClassName?: string;
     ariaLabel?: string;
+    ariaChecked?: boolean;
+    role?: JSX.AriaRole;
     className?: string;
     type?: string;
     size?: string;
+    div?: boolean;
     children?: ComponentChildren;
 }) {
+    if (div) {
+        return (
+            <div
+                aria-checked={ariaChecked}
+                aria-label={ariaLabel}
+                className={className}
+                data-icon={icon}
+                role={role ?? 'button'}
+                tabIndex={0}
+                onClick={onClick}
+            >
+                {children}
+            </div>
+        );
+    }
+
     return (
-        <button aria-label={ariaLabel} className={className} data-icon={icon} type="button" onClick={onClick}>
+        <button
+            aria-checked={ariaChecked}
+            aria-label={ariaLabel}
+            className={className}
+            data-icon={icon}
+            role={role}
+            type="button"
+            onClick={onClick}
+        >
             {children}
         </button>
     );

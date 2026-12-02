@@ -532,6 +532,7 @@
     "settings.paywall.try.for.free": "| Try %trialDays% day for free | Try %trialDays% days for free",
     "settings.paywall.subscribe": "Subscribe",
     "settings.paywall.get.full.version": "Get full version",
+    "settings.paywall.plan": "Subscription plan",
     "settings.paywall.payment.plan.yearly": "Yearly (%currencyAndPrice%/year)",
     "settings.paywall.payment.plan.monthly": "Monthly (%currencyAndPrice%/month)",
     "settings.paywall.trial.then.yearly": "then %currencyAndPrice%/year",

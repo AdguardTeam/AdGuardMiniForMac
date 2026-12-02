@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { AppStoreSubscription } from 'Apis/types';
-import { useSettingsStore } from 'Modules/settings/lib/hooks';
-import { SettingsEvent } from 'Modules/settings/store/modules';
+import { useSettingsStore } from 'SettingsLib/hooks';
+import { SettingsEvent } from 'SettingsStore/modules';
 import { Button, Text, Icon } from 'UILib';
 
 import s from './SubscriptionPrices.module.pcss';
@@ -31,17 +31,22 @@ export function SubscriptionPrices({
     const isPromoAvailable = !!promoInfo;
 
     return (
-        <>
+        <div
+            aria-label={translate('settings.paywall.plan')}
+            role="radiogroup"
+        >
             <Button
+                ariaChecked={currentSelectedPlan === AppStoreSubscription.annual}
                 className={cx(
                     s.SubscriptionPrices_btn,
                     currentSelectedPlan === AppStoreSubscription.annual && s.SubscriptionPrices_btn__active,
                 )}
                 div={!!(isPromoAvailable && annual?.introOfferDisplayPrice)}
+                role="radio"
                 type="outlined"
                 onClick={() => setCurrentSelectedPlan(AppStoreSubscription.annual)}
             >
-                <Text className={s.SubscriptionPrices_btn_text} lineHeight="none" type="t2">
+                <Text className={s.SubscriptionPrices_btn_text} type="t2">
                     {(isPromoAvailable && annual?.introOfferDisplayPrice)
                         ? translate('settings.paywall.plan.with.discount', {
                             standard: (text: string) => <span className={s.SubscriptionPrices_offer}>{text}</span>,
@@ -52,21 +57,23 @@ export function SubscriptionPrices({
                             currencyAndPrice: annual?.displayPrice,
                         })}
                 </Text>
-                <Icon className={s.SubscriptionPrices_btn_icon} icon="check" />
+                <Icon ariaHidden className={s.SubscriptionPrices_btn_icon} icon="check" />
             </Button>
             <Button
+                ariaChecked={currentSelectedPlan === AppStoreSubscription.monthly}
                 className={cx(
                     s.SubscriptionPrices_btn,
                     currentSelectedPlan === AppStoreSubscription.monthly && s.SubscriptionPrices_btn__active,
                 )}
                 div={!!(isPromoAvailable && monthly?.introOfferDisplayPrice)}
+                role="radio"
                 type="outlined"
                 onClick={() => {
                     setCurrentSelectedPlan(AppStoreSubscription.monthly);
                     telemetry.layersRelay.trackEvent(SettingsEvent.MonthlyClick);
                 }}
             >
-                <Text className={s.SubscriptionPrices_btn_text} lineHeight="none" type="t2">
+                <Text className={s.SubscriptionPrices_btn_text} type="t2">
                     {isPromoAvailable && monthly?.introOfferDisplayPrice
                         ? translate('settings.paywall.plan.with.discount.month', {
                             standard: (text: string) => <span className={s.SubscriptionPrices_offer}>{text}</span>,
@@ -77,8 +84,8 @@ export function SubscriptionPrices({
                             currencyAndPrice: monthly?.displayPrice,
                         })}
                 </Text>
-                <Icon className={s.SubscriptionPrices_btn_icon} icon="check" />
+                <Icon ariaHidden className={s.SubscriptionPrices_btn_icon} icon="check" />
             </Button>
-        </>
+        </div>
     );
 }

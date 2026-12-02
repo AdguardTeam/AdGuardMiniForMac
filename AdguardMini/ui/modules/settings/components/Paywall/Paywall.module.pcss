@@ -16,6 +16,8 @@ html[theme="light"] {
 }
 
 .Paywall {
+    --paywall-column-width: 366px;
+
     position: fixed;
     width: auto;
     height: auto;
@@ -82,7 +84,7 @@ html[theme="light"] {
         }
 
         &__right {
-            width: 366px;
+            max-width: var(--paywall-column-width);
             margin-left: auto;
             margin-right: 0;
         }
@@ -117,7 +119,8 @@ html[theme="light"] {
         padding: var(--m-xs) var(--m-xs) var(--m-xs) var(--m-s);
         border: 1px solid var(--accent-main-default);
         border-radius: var(--border-radius);
-        background: var(--background-main-default);
+        /* The card is lifted off the paywall, so it keeps its own surface in dark. */
+        background: var(--background-elevated-default);
         color: var(--neutral-black-default);
         box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.10), 8px 8px 24px rgba(0, 0, 0, 0.20);
         animation: 0.2s ease-out offer-appear;
@@ -179,7 +182,7 @@ html[theme="light"] {
         }
     
         &_button {
-            max-width: 364px;
+            max-width: var(--paywall-column-width);
             margin-bottom: var(--m-xs);
         }
 
@@ -190,7 +193,7 @@ html[theme="light"] {
 
     &_footer {
         margin-top: var(--m-xs);
-        width: 364px;
+        max-width: var(--paywall-column-width);
         text-align: center;
 
         &_btn {

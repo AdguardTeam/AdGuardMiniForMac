@@ -31,8 +31,9 @@ export enum RouteName {
 
 /**
  * Minimal telemetry event enum covering the events the compiled components
- * reference (the context menu's flag click).
+ * reference (the context menu's flag click, the paywall's monthly plan).
  */
 export enum SettingsEvent {
-    FlagClick = 'FlagClick',
+    FlagClick = 'flag_click',
+    MonthlyClick = 'monthly_click',
 }

@@ -7,7 +7,7 @@ import { Icon } from 'UILib';
 
 import s from './Button.module.pcss';
 
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import type { IconType } from 'UILib';
 
 type ButtonProps = {
@@ -45,6 +45,16 @@ type ButtonProps = {
      * own text.
      */
     ariaDescribedby?: string;
+    /**
+     * ARIA role override — for a control that is a button in markup but a
+     * choice in a composite widget, e.g. a plan row inside a radio group.
+     */
+    role?: JSX.AriaRole;
+    /**
+     * Checked state of the choice the button represents; pair with
+     * `role="radio"`.
+     */
+    ariaChecked?: boolean;
     tabIndex?: number;
     small?: boolean;
     div?: boolean;
@@ -65,6 +75,8 @@ export function Button({
     ariaLabel,
     ariaHidden,
     ariaDescribedby,
+    role,
+    ariaChecked,
     tabIndex,
     small,
     div,
@@ -75,7 +87,10 @@ export function Button({
     // So line does not break
     if (div) {
         return (
+            // `role` is caller-supplied (`radio` for plan rows), so the rule cannot resolve it.
+            // eslint-disable-next-line jsx-a11y/no-static-element-interactions
             <div
+                aria-checked={ariaChecked}
                 aria-describedby={ariaDescribedby}
                 aria-hidden={ariaHidden}
                 aria-label={ariaLabel}
@@ -86,7 +101,7 @@ export function Button({
                     className,
                 )}
                 disabled={disabled}
-                role="button"
+                role={role ?? 'button'}
                 tabIndex={disabled ? -1 : (tabIndex ?? 0)}
                 type="button"
                 onClick={onClick}
@@ -100,6 +115,7 @@ export function Button({
     }
     return (
         <button
+            aria-checked={ariaChecked}
             aria-describedby={ariaDescribedby}
             aria-hidden={ariaHidden}
             aria-label={ariaLabel}
@@ -110,6 +126,7 @@ export function Button({
                 className,
             )}
             disabled={disabled}
+            role={role}
             tabIndex={tabIndex}
             type="button"
             onClick={onClick}
