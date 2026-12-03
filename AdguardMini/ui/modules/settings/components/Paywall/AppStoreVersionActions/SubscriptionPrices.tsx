@@ -3,9 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { AppStoreSubscription } from 'Apis/types';
+import { getUILanguageTag } from 'Common/utils/translate';
 import { useSettingsStore } from 'SettingsLib/hooks';
 import { SettingsEvent } from 'SettingsStore/modules';
 import { Button, Text, Icon } from 'UILib';
+
+import { formatOfferPeriodLength, getPlanPaidOffer } from '../planOffer';
 
 import s from './SubscriptionPrices.module.pcss';
 
@@ -26,9 +29,11 @@ export function SubscriptionPrices({
     setCurrentSelectedPlan,
 }: SubscriptionPricesProps) {
     const { telemetry } = useSettingsStore();
-    const { annual, monthly, promoInfo } = appStoreSubscriptions || {};
+    const { annual, monthly } = appStoreSubscriptions || {};
 
-    const isPromoAvailable = !!promoInfo;
+    const locale = getUILanguageTag();
+    const annualOffer = getPlanPaidOffer(annual);
+    const monthlyOffer = getPlanPaidOffer(monthly);
 
     return (
         <div
@@ -41,17 +46,18 @@ export function SubscriptionPrices({
                     s.SubscriptionPrices_btn,
                     currentSelectedPlan === AppStoreSubscription.annual && s.SubscriptionPrices_btn__active,
                 )}
-                div={!!(isPromoAvailable && annual?.introOfferDisplayPrice)}
+                div={!!annualOffer}
                 role="radio"
                 type="outlined"
                 onClick={() => setCurrentSelectedPlan(AppStoreSubscription.annual)}
             >
                 <Text className={s.SubscriptionPrices_btn_text} type="t2">
-                    {(isPromoAvailable && annual?.introOfferDisplayPrice)
-                        ? translate('settings.paywall.plan.with.discount', {
+                    {annualOffer
+                        ? translate('settings.paywall.plan.with.discount.period', {
                             standard: (text: string) => <span className={s.SubscriptionPrices_offer}>{text}</span>,
                             price: annual?.displayPrice,
-                            withDiscount: annual?.introOfferDisplayPrice,
+                            withDiscount: annualOffer.displayPrice,
+                            period: formatOfferPeriodLength(annualOffer.period, annualOffer.periodCount, locale),
                         })
                         : translate('settings.paywall.payment.plan.yearly', {
                             currencyAndPrice: annual?.displayPrice,
@@ -65,7 +71,7 @@ export function SubscriptionPrices({
                     s.SubscriptionPrices_btn,
                     currentSelectedPlan === AppStoreSubscription.monthly && s.SubscriptionPrices_btn__active,
                 )}
-                div={!!(isPromoAvailable && monthly?.introOfferDisplayPrice)}
+                div={!!monthlyOffer}
                 role="radio"
                 type="outlined"
                 onClick={() => {
@@ -74,11 +80,12 @@ export function SubscriptionPrices({
                 }}
             >
                 <Text className={s.SubscriptionPrices_btn_text} type="t2">
-                    {isPromoAvailable && monthly?.introOfferDisplayPrice
-                        ? translate('settings.paywall.plan.with.discount.month', {
+                    {monthlyOffer
+                        ? translate('settings.paywall.plan.with.discount.month.period', {
                             standard: (text: string) => <span className={s.SubscriptionPrices_offer}>{text}</span>,
                             price: monthly?.displayPrice,
-                            withDiscount: monthly?.introOfferDisplayPrice,
+                            withDiscount: monthlyOffer.displayPrice,
+                            period: formatOfferPeriodLength(monthlyOffer.period, monthlyOffer.periodCount, locale),
                         })
                         : translate('settings.paywall.payment.plan.monthly', {
                             currencyAndPrice: monthly?.displayPrice,

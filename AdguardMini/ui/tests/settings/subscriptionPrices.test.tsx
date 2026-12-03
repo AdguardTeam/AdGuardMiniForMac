@@ -10,25 +10,47 @@ import { render } from 'preact';
 import {
     AppStoreSubscription,
     AppStoreSubscriptionInfo,
+    AppStoreSubscriptionOfferPeriod,
+    AppStoreSubscriptionOfferPeriodUnit,
+    AppStoreSubscriptionOfferType,
     AppStoreSubscriptions,
-    PromoInfo,
 } from 'Apis/types';
 import { SubscriptionPrices } from 'Modules/settings/components/Paywall/AppStoreVersionActions/SubscriptionPrices';
 import { store, __resetSettingsTestStore } from 'SettingsStore';
 import { SettingsEvent } from 'SettingsStore/modules';
 
 /**
- * Prices the platform reports while a promo is running: the annual plan
- * carries an intro price, the monthly one does not.
+ * Builds plan info carrying a paid intro offer, as the platform sends it for a
+ * plan the user can buy at a discount.
+ *
+ * @param displayPrice Regular price the plan charges
+ * @param offerPrice Intro price charged for the offer period
+ * @param unit Length of one offer period
+ * @param periodCount Number of periods the offer covers
  */
-function promoSubscriptions(): AppStoreSubscriptions {
+function planWithOffer(
+    displayPrice: string,
+    offerPrice: string,
+    unit: AppStoreSubscriptionOfferPeriodUnit,
+    periodCount = 1,
+): AppStoreSubscriptionInfo {
+    return new AppStoreSubscriptionInfo({
+        displayPrice,
+        introOfferDisplayPrice: offerPrice,
+        introOfferType: AppStoreSubscriptionOfferType.pay_up_front,
+        introOfferPeriod: new AppStoreSubscriptionOfferPeriod({ unit, value: 1 }),
+        introOfferPeriodCount: periodCount,
+    });
+}
+
+/**
+ * Prices the platform reports while an offer runs: the annual plan carries an
+ * intro price for its first year, the monthly one carries none.
+ */
+function subscriptionsWithAnnualOffer(): AppStoreSubscriptions {
     return new AppStoreSubscriptions({
-        annual: new AppStoreSubscriptionInfo({ displayPrice: '$50', introOfferDisplayPrice: '$25' }),
+        annual: planWithOffer('$50', '$25', AppStoreSubscriptionOfferPeriodUnit.year),
         monthly: new AppStoreSubscriptionInfo({ displayPrice: '$5' }),
-        promoInfo: new PromoInfo({
-            title: 'Black Friday 2026',
-            subtitle: '50% off the first year! For annual subscriptions',
-        }),
     });
 }
 
@@ -44,14 +66,23 @@ function installTranslate() {
             price?: string;
             withDiscount?: string;
             currencyAndPrice?: string;
+            period?: string;
         } = {},
     ) => {
-        if (key === 'settings.paywall.plan.with.discount') {
-            return ['Yearly (', params.standard?.(params.price ?? ''), ` ${params.withDiscount} for the first year)`];
+        if (key === 'settings.paywall.plan.with.discount.period') {
+            return [
+                'Yearly (',
+                params.standard?.(params.price ?? ''),
+                ` ${params.withDiscount} for the first ${params.period})`,
+            ];
         }
 
-        if (key === 'settings.paywall.plan.with.discount.month') {
-            return ['Monthly (', params.standard?.(params.price ?? ''), ` ${params.withDiscount} for the first month)`];
+        if (key === 'settings.paywall.plan.with.discount.month.period') {
+            return [
+                'Monthly (',
+                params.standard?.(params.price ?? ''),
+                ` ${params.withDiscount} for the first ${params.period})`,
+            ];
         }
 
         if (key === 'settings.paywall.plan') {
@@ -114,7 +145,7 @@ function mountSubscriptionPrices(
 }
 
 test('every plan row keeps the slot for the selected-plan mark', () => {
-    const container = mountSubscriptionPrices(promoSubscriptions(), () => {});
+    const container = mountSubscriptionPrices(subscriptionsWithAnnualOffer(), () => {});
 
     const rows = container.querySelectorAll<HTMLElement>('.SubscriptionPrices_btn');
     assert.equal(rows.length, 2, 'the annual and the monthly plan are rendered');
@@ -128,7 +159,7 @@ test('every plan row keeps the slot for the selected-plan mark', () => {
 });
 
 test('the plans form a radio group that reports the selected plan', () => {
-    const container = mountSubscriptionPrices(promoSubscriptions(), () => {});
+    const container = mountSubscriptionPrices(subscriptionsWithAnnualOffer(), () => {});
     const group = container.querySelector<HTMLElement>('[role="radiogroup"]');
     const rows = group?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [];
 
@@ -146,7 +177,7 @@ test('the plans form a radio group that reports the selected plan', () => {
 });
 
 test('only the selected plan is marked as active', () => {
-    const container = mountSubscriptionPrices(promoSubscriptions(), () => {});
+    const container = mountSubscriptionPrices(subscriptionsWithAnnualOffer(), () => {});
     const rows = container.querySelectorAll<HTMLElement>('.SubscriptionPrices_btn');
 
     assert.match(rows[0]?.className ?? '', /SubscriptionPrices_btn__active/, 'the annual plan starts selected');
@@ -157,7 +188,7 @@ test('a click selects each plan and reports the monthly one', () => {
     const selected: AppStoreSubscription[] = [];
     const tracked: SettingsEvent[] = [];
     const container = mountSubscriptionPrices(
-        promoSubscriptions(),
+        subscriptionsWithAnnualOffer(),
         (plan) => selected.push(plan),
         tracked,
     );
@@ -175,7 +206,7 @@ test('a click selects each plan and reports the monthly one', () => {
 });
 
 test('an intro price strikes through the standard one', () => {
-    const container = mountSubscriptionPrices(promoSubscriptions(), () => {});
+    const container = mountSubscriptionPrices(subscriptionsWithAnnualOffer(), () => {});
     const struck = container.querySelectorAll('.SubscriptionPrices_offer');
 
     assert.equal(struck.length, 1, 'only the annual plan carries an intro price');
@@ -183,15 +214,47 @@ test('an intro price strikes through the standard one', () => {
     assert.match(container.textContent ?? '', /\$25 for the first year/, 'the intro price is the advertised one');
 });
 
+test('the copy spells the offer period the plan reports', () => {
+    const container = mountSubscriptionPrices(
+        new AppStoreSubscriptions({
+            annual: planWithOffer('$50', '$25', AppStoreSubscriptionOfferPeriodUnit.month, 3),
+            monthly: new AppStoreSubscriptionInfo({ displayPrice: '$5' }),
+        }),
+        () => {},
+    );
+
+    assert.match(
+        container.textContent ?? '',
+        /\$25 for the first 3 months/,
+        'a three-month offer spells its whole length, not one period',
+    );
+});
+
+test('a free trial alone leaves the standard price unstruck', () => {
+    const trial = new AppStoreSubscriptionInfo({ displayPrice: '$50' });
+    trial.introOfferType = AppStoreSubscriptionOfferType.free_trial;
+    trial.introOfferPeriod = new AppStoreSubscriptionOfferPeriod({
+        unit: AppStoreSubscriptionOfferPeriodUnit.week,
+        value: 2,
+    });
+
+    const container = mountSubscriptionPrices(
+        new AppStoreSubscriptions({
+            annual: trial,
+            monthly: new AppStoreSubscriptionInfo({ displayPrice: '$5' }),
+        }),
+        () => {},
+    );
+
+    assert.equal(container.querySelectorAll('.SubscriptionPrices_offer').length, 0, 'nothing is struck through');
+    assert.match(container.textContent ?? '', /Yearly \(\$50\/year\)/, 'the annual row states its price');
+});
+
 test('a monthly intro price gets the wrapping row variant too', () => {
     const container = mountSubscriptionPrices(
         new AppStoreSubscriptions({
-            annual: new AppStoreSubscriptionInfo({ displayPrice: '$50', introOfferDisplayPrice: '$25' }),
-            monthly: new AppStoreSubscriptionInfo({ displayPrice: '$5', introOfferDisplayPrice: '$3' }),
-            promoInfo: new PromoInfo({
-                title: 'Black Friday 2026',
-                subtitle: '50% off the first year! For annual subscriptions',
-            }),
+            annual: planWithOffer('$50', '$25', AppStoreSubscriptionOfferPeriodUnit.year),
+            monthly: planWithOffer('$5', '$3', AppStoreSubscriptionOfferPeriodUnit.month),
         }),
         () => {},
     );
@@ -207,7 +270,7 @@ test('a monthly intro price gets the wrapping row variant too', () => {
     assert.match(container.textContent ?? '', /\$3 for the first month/, 'the monthly intro price is advertised');
 });
 
-test('without a promo the rows show the plain plan prices', () => {
+test('without an intro offer the rows show the plain plan prices', () => {
     const container = mountSubscriptionPrices(
         new AppStoreSubscriptions({
             annual: new AppStoreSubscriptionInfo({ displayPrice: '$50' }),
