@@ -286,6 +286,8 @@
     "user.rules.rule.editor": "Rule editor",
     "user.rules.rule.editor.desc": "Rule syntax",
     "user.rules.editor.hotkeys": "Hotkeys",
+    "user.rules.editor.hotkeys.disable.autocompletion": "Disable autocompletion",
+    "user.rules.editor.hotkeys.enable.autocompletion": "Enable autocompletion",
     "user.rules.editor.hotkeys.toggle.rule": "Disable/enable rule",
     "user.rules.editor.hotkeys.find": "Find",
     "user.rules.editor.hotkeys.find.and.replace": "Find and replace",

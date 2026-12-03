@@ -108,6 +108,7 @@ function testMockAliases() {
         UILib: `${mocksPath}/uiLib`,
         Intl: `${mocksPath}/intl`,
         '@adg/webview-utils-kit': `${mocksPath}/webview-utils-kit`,
+        '@adg/adguard-rules-autocomplete/adapters/textarea': `${mocksPath}/rulesAutocompleteTextarea`,
         SettingsStore: `${mocksPath}/settingsStore`,
         OnboardingStore: `${mocksPath}/onboardingStore`,
         TrayStore: `${mocksPath}/trayStore`,

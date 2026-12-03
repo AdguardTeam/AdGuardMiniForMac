@@ -1,0 +1,77 @@
+/*
+    SPDX-FileCopyrightText: AdGuard Software Limited
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/*
+ * In the editor popup's tokens and under the field, since a plain input exposes no caret coordinates.
+ */
+.RuleCompletionList {
+    position: absolute;
+    top: calc(100% + var(--m-xxs));
+    left: 0;
+    right: 0;
+    z-index: var(--zi-tooltip);
+    max-height: 10em;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    list-style: none;
+    background-color: var(--background-elevated-default);
+    border-radius: var(--border-radius);
+    box-shadow: var(--bs-big);
+    font-family: monospace;
+    white-space: nowrap;
+
+    &_item {
+        display: block;
+        padding: 1px var(--m-xxs);
+        line-height: 1.2;
+        overflow-x: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        color: var(--neutral-black-default);
+
+        &__selected {
+            background-color: var(--accent-blend-hover);
+        }
+    }
+
+    &_preview {
+        display: inline;
+    }
+
+    &_bold {
+        font-weight: var(--fw-semibold);
+    }
+
+    &_deprecated {
+        text-decoration: line-through;
+    }
+
+    &_secondary,
+    &_description {
+        color: var(--neutral-dark-default);
+    }
+
+    &_description {
+        margin-left: var(--m-xs);
+    }
+
+    &_keyword {
+        color: var(--additional-violet-default);
+    }
+
+    &_string {
+        color: var(--error-main-default);
+    }
+
+    &_operator,
+    &_definition {
+        color: var(--additional-blue-default);
+    }
+
+    &_comment {
+        color: var(--neutral-dark-default);
+    }
+}

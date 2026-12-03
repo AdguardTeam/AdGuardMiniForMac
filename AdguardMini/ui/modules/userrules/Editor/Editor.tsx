@@ -2,10 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { rulesAutocompletion, toggleAutocompletion } from '@adg/adguard-rules-autocomplete/adapters/codemirror6';
+import '@adg/adguard-rules-autocomplete/adapters/codemirror6/autocomplete.css';
 import { initEditor } from '@adguard/rules-editor';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import { Compartment, EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
+import { Compartment, EditorState, Prec } from '@codemirror/state';
+import { EditorView, keymap } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef } from 'preact/hooks';
@@ -125,6 +127,11 @@ function EditorComponent({
                 console.error('[userrules] failed to decode editor wasm:', err);
                 return;
             }
+            const autocompletionToggle = toggleAutocompletion({
+                isEnabled: () => editorStore.autocompletionEnabled,
+                onToggle: (enabled) => editorStore.setAutocompletionEnabled(enabled),
+            });
+
             let initError: unknown = null;
             try {
                 editorRef.current = await initEditor(document.getElementById('area') as HTMLTextAreaElement, wasmBytes, {
@@ -163,6 +170,15 @@ function EditorComponent({
                         // dropped (`lib/editorExtensions`).
                         ...editorExtensions({ onToggle: onMarkerToggle }),
                         syntaxHighlighting(highlightStyle),
+                        // Rule autocompletion; the locale is read on every render.
+                        rulesAutocompletion({
+                            getLocale: () => editorStore.language,
+                            isEnabled: () => editorStore.autocompletionEnabled,
+                        }),
+                        // macOS keeps the Ctrl-Space chords for the input source switch.
+                        Prec.highest(keymap.of([
+                            { key: 'Cmd-Shift-Space', run: autocompletionToggle },
+                        ])),
                         readOnlyCompartment.of([]),
                     ],
                 });

@@ -20,6 +20,8 @@ class EditorStore {
 
     private $language = 'en';
 
+    private $autocompletionEnabled = true;
+
     /** Whether the engine-level user-rules enabled flag is on (proto
      *  `UserRules.enabled`). Preserved across load/save so Save does not
      *  hardcode `true` and revert the user's toggle. */
@@ -80,6 +82,11 @@ class EditorStore {
     /** Editor language. */
     public get language() {
         return this.$language;
+    }
+
+    /** Whether the popup opens on typing; `Cmd-Shift-Space` flips it. */
+    public get autocompletionEnabled() {
+        return this.$autocompletionEnabled;
     }
 
     /** Ctor. */
@@ -166,6 +173,11 @@ class EditorStore {
     public setLanguage(language: string) {
         this.$language = language;
         updateLanguage(language);
+    }
+
+    /** Update the autocompletion state flipped by `Cmd-Shift-Space`. */
+    public setAutocompletionEnabled(flag: boolean) {
+        this.$autocompletionEnabled = flag;
     }
 }
 

@@ -3,22 +3,7 @@
     SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-/*
- * Static CodeMirror 6 base theme.
- *
- * CM6 injects its styles (base theme, editor themes, highlight styles) as
- * dynamically-created `<style>` elements via style-mod, which the module's
- * strict CSP (`style-src 'self' <hash>`; no `'unsafe-inline'`) blocks. The
- * editor therefore renders completely unstyled unless the styles ship in a
- * regular stylesheet — which is what this file does: the CM6 `baseTheme`
- * spec converted to plain CSS (root `&` → `.cm-editor`), themed with the
- * design-system tokens, plus the adblock highlight classes and the
- * enabled-rule gutter.
- *
- * The `&light`/`&dark` variants of the original spec are collapsed into
- * token-driven values so both app themes keep working.
- */
-
+/* The CM6 baseTheme as static CSS: style-mod is blocked by the module CSP, so only a stylesheet styles the editor. */
 .cm-editor {
     position: relative !important;
     box-sizing: border-box;
@@ -118,10 +103,7 @@
     line-height: 18px;
 }
 
-/* Enabled-rule gutter. The rules-editor sizes the marker element with
-   CodeMirror 5-era inline margins (`-12px` left / `4px` top), which push it
-   out of a CM6 gutter; neutralize them and center the marker in a fixed-width
-   gutter instead. */
+/* The rules-editor sets CM5-era inline margins on the marker, which push it out of a CM6 gutter. */
 .cm-editor .cm-breakpoint-gutter {
     width: 16px;
     min-width: 16px;
@@ -138,10 +120,7 @@
     margin: 0 !important;
 }
 
-/* Search panel (`Cmd-F` / `Cmd-Alt-G`) and the dialog that shares its
-   classes. CodeMirror's own panel theme is a dark gradient toolbar injected
-   through style-mod (blocked by the module CSP), so the panel is styled from
-   the design system instead. */
+/* CodeMirror's panel theme is a style-mod toolbar, so the panel follows the design system instead. */
 .cm-panels {
     box-sizing: border-box;
     position: sticky;
@@ -261,8 +240,7 @@
     display: inline;
 }
 
-/* Panel controls follow the design system's primary button (`Button__submit`)
-   and text field (`Input`). */
+/* Panel controls follow the design system's button and text field. */
 .cm-button {
     vertical-align: middle;
     padding: var(--m-xxxs) var(--m-xs);
@@ -309,8 +287,7 @@
     }
 }
 
-/* Search matches are tinted with the product green; `color-mix` is not
-   available on macOS 12, so the alpha variants are written out. */
+/* `color-mix` is not available on macOS 12, so the alpha variants are written out. */
 .cm-searchMatch {
     background: rgba(103, 178, 121, .28);
 }
@@ -319,9 +296,56 @@
     background: rgba(103, 178, 121, .55);
 }
 
-/* Adblock syntax-highlight token colors (class-based `HighlightStyle` so the
-   colors live in this static stylesheet instead of style-mod's
-   CSP-blocked injected `<style>`). */
+/* The popup chrome is style-mod's too, which the module CSP blocks. */
+.cm-tooltip {
+    box-sizing: border-box;
+    z-index: var(--zi-tooltip);
+    background-color: var(--background-elevated-default);
+    border-radius: var(--border-radius);
+    box-shadow: var(--bs-big);
+}
+
+.cm-tooltip.cm-tooltip-autocomplete > ul {
+    min-width: 250px;
+    max-width: min(700px, 95vw);
+    max-height: 10em;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    list-style: none;
+    font-family: monospace;
+    white-space: nowrap;
+}
+
+.cm-tooltip.cm-tooltip-autocomplete > ul > li {
+    padding: 1px 3px;
+    line-height: 1.2;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+    background-color: var(--accent-blend-hover);
+    color: var(--neutral-black-default);
+}
+
+/* The token colors of the item come from the theme: the package ships the light palette only. */
+.adg-completion-popup .adg-completion-item {
+    --adg-completion-keyword: var(--additional-violet-default);
+    --adg-completion-string: var(--error-main-default);
+    --adg-completion-operator: var(--additional-blue-default);
+    --adg-completion-definition: var(--additional-blue-default);
+    --adg-completion-comment: var(--neutral-dark-default);
+    --adg-completion-secondary: var(--neutral-dark-default);
+    --adg-completion-description: var(--neutral-dark-default);
+}
+
+.adg-completion-ghost {
+    --adg-completion-ghost: var(--neutral-dark-default);
+}
+
+/* Adblock token colors, class-based so they live in this stylesheet and not in style-mod. */
 .adg-cm-keyword {
     color: var(--additional-violet-default);
 }

@@ -15,6 +15,7 @@
             "Hooks/*": ["AdguardMini/ui/modules/common/hooks/*"],
             "UILib": ["AdguardMini/ui/tests/mocks/uiLib"],
             "@adg/webview-utils-kit": ["AdguardMini/ui/tests/mocks/webview-utils-kit"],
+            "@adg/adguard-rules-autocomplete/adapters/textarea": ["AdguardMini/ui/tests/mocks/rulesAutocompleteTextarea"],
             "TrayStore": ["AdguardMini/ui/tests/mocks/trayStore"],
             "TrayStore/*": ["AdguardMini/ui/modules/tray/store/*"],
             "TrayLib/*": ["AdguardMini/ui/modules/tray/lib/*"],

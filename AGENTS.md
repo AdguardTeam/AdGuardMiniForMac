@@ -51,8 +51,15 @@ synchronization.
       Sentry
     - TypeScript: Preact, MobX, esbuild, google-protobuf,
       @adguard/rules-editor, @codemirror/state, @codemirror/view,
-      @codemirror/commands, @codemirror/language, @codemirror/search
-      (the user-rules editor's direct CodeMirror 6 packages),
+      @codemirror/commands, @codemirror/language, @codemirror/search,
+      @codemirror/autocomplete (the user-rules editor's direct
+      CodeMirror 6 packages), @adg/adguard-rules-autocomplete
+      (published package installed from the AdGuard Artifactory npm
+      registry; the rule autocompletion behind the user-rules editor
+      popup and the settings custom rule field — the CodeMirror 6
+      adapter serves the editor and owns its popup keys, while the host
+      binds `toggleAutocompletion` to a chord of its own, and the
+      `adapters/textarea` string API serves the `Input`-based form),
       @lezer/highlight, vscode-oniguruma (the Oniguruma WASM grammar
       engine, inlined as a data URL), @adg/webview-utils-kit
       (internally-vendored fork at
@@ -1451,6 +1458,22 @@ humans and AI agents that consume project documentation.
     passes a reason from `Common/lib/overlayFocus`, and the reason alone
     decides where focus goes; focus restore MUST NOT scroll the page.
 
+    **Exemption — a popup anchored to a text caret** (the rule completion of
+    the custom rule form,
+    `forms/RuleCompletion/useRuleAutocompletion.ts`) owns its state instead:
+    focus never leaves the field, rows are `tabIndex={-1}` reached through
+    `aria-activedescendant`, so there is no focus to restore, and
+    `useOverlay`'s focus restore and outside-press close would fight the
+    caret — the press that picks a row is an outside press, and a restored
+    focus moves the caret and scrolls. Such a popup owns its close paths,
+    for example: the selection moving away from the caret the popup opened
+    at (`selectionchange`), a change that no longer triggers completion,
+    ArrowLeft/ArrowRight, a navigation key with a modifier, and Escape —
+    whose `keyup` it swallows, because the page's `useEscape` listens to
+    `keyup` — as well as the `keyup` of the Enter that picks an item, which
+    the page's `useEnter` would take as "save". The field's blur and the
+    clear button are the host's, which calls `close()` there.
+
     **Rationale**: The three overlays previously repeated the same close,
     toggle and focus-restore wiring, so a fix to one path (a new close
     reason, a scroll quirk) had to be applied three times and could drift.
@@ -1610,3 +1633,38 @@ humans and AI agents that consume project documentation.
     decision about the feature, not a transient fault, so it must not leave
     an intent that makes the platform retry the prompt behind the user's
     back.
+
+26. **CodeMirror surfaces under the module CSP (TS)**: CodeMirror injects
+    its base themes and tooltip styles through `style-mod`, which the module
+    CSP blocks (`style-src` carries no `'unsafe-inline'`), so a CodeMirror
+    surface that must look styled — the autocomplete popup, the search
+    panel — needs its chrome transcribed as static CSS in the module
+    stylesheet (`Editor.cm6.pcss`), keyed off the classes that reach the DOM:
+    CodeMirror's own `.cm-tooltip*` and `.cm-panel*`, plus the classes the
+    package's adapter renders (`adg-completion-popup`, `adg-completion-item`,
+    `adg-completion-ghost`). Colors go through theme tokens there, because a
+    package stylesheet ships one palette. Keys split by kind: the adapter
+    binds the keys the popup itself needs (pick, navigate, close), the host
+    binds the gesture that enables the feature, since that chord is
+    platform-specific — on macOS the whole `Ctrl-Space` family goes to the
+    input source switch, so the editor uses `Cmd-Shift-Space`.
+
+    The tree MUST hold exactly one `@codemirror/view` copy. `showTooltip` is
+    a `Facet`, and every copy owns a distinct facet object, so a nested copy
+    publishes the tooltip into a facet the editor never reads and the popup
+    never renders — without an error. `resolutions` in `package.json` pins
+    the version for every requester, because the CodeMirror packages ask for
+    ranges of their own and yarn nests a second copy again. The
+    `dependencies` and `resolutions` entries carry the same range and MUST be
+    bumped together; otherwise the resolution holds the old version while the
+    manifest declares a newer one. A real-editor smoke test
+    (`AdguardMini/ui/tests/userrules/autocompletion.test.ts`) fails when a
+    duplicate returns.
+
+    **Rationale**: Without the transcription the popup renders unstyled and
+    unreadable in one of the two themes, and the gap is invisible in the
+    package's own tests; a key baked into a shared package cannot be right
+    for both the macOS app and the Sciter client, and a chord the system
+    intercepts silently disables the feature it toggles. A duplicated
+    `@codemirror/view` breaks the popup just as silently, so only a test
+    that renders one can catch it.

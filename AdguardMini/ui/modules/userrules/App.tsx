@@ -34,6 +34,12 @@ function AppComponent() {
     useTheme();
 
     const hotkeys = [
+        {
+            label: editorStore.autocompletionEnabled
+                ? translate('user.rules.editor.hotkeys.disable.autocompletion')
+                : translate('user.rules.editor.hotkeys.enable.autocompletion'),
+            hotkey: 'Cmd + Shift + Space',
+        },
         { label: translate('user.rules.editor.hotkeys.toggle.rule'), hotkey: 'Cmd + /' },
         { label: translate('user.rules.editor.hotkeys.find'), hotkey: 'Cmd + F' },
         { label: translate('user.rules.editor.hotkeys.find.and.replace'), hotkey: 'Cmd + R' },

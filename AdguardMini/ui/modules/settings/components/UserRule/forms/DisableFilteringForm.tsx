@@ -9,7 +9,7 @@ import s from '../UserRule.module.pcss';
 
 import { getExceptionOptions, getLabelByExceptionModifier, validateDomain } from './helpers';
 
-import type { FormErrors } from '../UserRule';
+import type { FormErrors } from './errors';
 import type { ExceptionSelectModifiers, NoFilteringRule } from '@adg/rules-builder';
 import type { IOption } from 'Common/components';
 

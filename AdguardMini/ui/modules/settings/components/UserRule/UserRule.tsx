@@ -22,20 +22,17 @@ import { convertRule, getLabelByRuleType, getTypeOptions, validateDomain } from 
 import s from './UserRule.module.pcss';
 import { UserRuleTitleActions } from './UserRuleTitleActions';
 
+import type { FormErrors } from './forms/errors';
 import type { RuleType } from '@adg/rules-builder';
 import type { IOption } from 'UILib';
 
 type Params = { index?: number };
 
-type ErrorFields = 'domain' | 'websites' | 'additionalComment' | 'comment' | 'rule';
-
-export type FormErrors = Partial<Record<ErrorFields, string>>;
-
 /**
  * User rule create edit page in settings module
  */
 function UserRuleComponent() {
-    const { router, userRules, notification, telemetry, ui } = useSettingsStore();
+    const { router, settings, userRules, notification, telemetry, ui } = useSettingsStore();
 
     // This page builds its own heading instead of using `SettingsTitle`, so it
     // announces itself directly. See `useFocusOnMount`.
@@ -368,6 +365,7 @@ function UserRuleComponent() {
                 // TODO: AG-40506
                 <CustomRuleForm
                     errors={errors}
+                    locale={settings.settings.language || 'en'}
                     rule={{ rule: rule.rule }}
                     setErrors={setErrors}
                     setRule={setRule}

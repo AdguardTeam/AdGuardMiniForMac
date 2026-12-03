@@ -11,7 +11,7 @@ import s from '../UserRule.module.pcss';
 
 import { getDomainOptions, getContentUnblockOptions, getLabelByUnblockContentModifier, validateDomain } from './helpers';
 
-import type { FormErrors } from '../UserRule';
+import type { FormErrors } from './errors';
 import type { UnblockContentTypeModifier, UnblockRequestRule } from '@adg/rules-builder';
 import type { IOption } from 'Common/components';
 

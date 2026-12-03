@@ -7,7 +7,7 @@ import theme from 'Theme';
 
 import s from '../UserRule.module.pcss';
 
-import type { FormErrors } from '../UserRule';
+import type { FormErrors } from './errors';
 import type { Comment } from '@adg/rules-builder';
 
 type CommentFormProps = {
