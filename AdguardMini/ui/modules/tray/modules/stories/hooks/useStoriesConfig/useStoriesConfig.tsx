@@ -226,6 +226,12 @@ export function useStoriesConfig(): StoryInfo[] {
     if (isHealthCheckDefaultStoryEligible({
         lastUpdateMoreSevenDays,
         blockAds: safariProtection.blockAds,
+        isAnnoyanceGroupEnabled: safariProtection.filters.isGroupEnabled(
+            (safariProtection.filters.filtersIndex.definedGroups || {}).annoyances,
+        ),
+        isSocialWidgetsGroupEnabled: safariProtection.filters.isGroupEnabled(
+            (safariProtection.filters.filtersIndex.definedGroups || {}).socialWidgets,
+        ),
         blockSocialButtons: safariProtection.blockSocialButtons,
         blockCookieNotice: safariProtection.blockCookieNotice,
         blockPopups: safariProtection.blockPopups,

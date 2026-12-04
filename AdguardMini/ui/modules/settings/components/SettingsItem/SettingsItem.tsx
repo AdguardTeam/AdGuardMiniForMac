@@ -19,6 +19,12 @@ import type { IconType } from 'UILib';
 export type SettingsItemProps = {
     title: string;
     onContainerClick?(): void;
+    /**
+     * Runs a row action from its title line, for a row that also holds a
+     * control of its own (a switch): the title line becomes the button, so
+     * that control is never nested inside another one.
+     */
+    onTitleClick?(): void;
     icon?: IconType;
     iconColor?: 'green' | 'orange' | 'red' | 'gray';
     iconRotate?: boolean;
@@ -31,6 +37,10 @@ export type SettingsItemProps = {
     trackEventOnRouteChange?: SettingsEvent;
     className?: string;
     contentClassName?: string;
+    /**
+     * Class for the slot holding `children` (the row's trailing control).
+     */
+    childrenClassName?: string;
     children?: ComponentChildren;
     noHover?: boolean;
     defaultHovered?: boolean;
@@ -61,6 +71,7 @@ export type SettingsItemProps = {
 function SettingsItemComponent({
     title,
     onContainerClick,
+    onTitleClick,
     icon,
     iconColor = 'green',
     iconRotate,
@@ -68,6 +79,7 @@ function SettingsItemComponent({
     routeName,
     className,
     contentClassName,
+    childrenClassName,
     children,
     additionalText,
     noHover,
@@ -99,6 +111,21 @@ function SettingsItemComponent({
         // the keyboard path has no click to stop.
         e.stopPropagation();
         handleRouteActivation();
+    };
+
+    /** Title-line action: a route navigation or the caller's row action. */
+    const runTitleAction = () => {
+        if (routeName) {
+            handleRouteActivation();
+            return;
+        }
+        onTitleClick?.();
+    };
+    const hasTitleAction = Boolean(routeName || onTitleClick);
+
+    const handleTitleClick = (e: MouseEvent) => {
+        e.stopPropagation();
+        runTitleAction();
     };
 
     /** Runs the row action without a click event (keyboard activation). */
@@ -150,15 +177,16 @@ function SettingsItemComponent({
                   * container as a button would nest that switch inside it.
                   */}
                 {/* Role, tab stop, click and key handler are gated together on
-                    `routeName`; the rule does not evaluate conditional roles. */}
+                    `hasTitleAction` (a route or `onTitleClick`); the rule does
+                    not evaluate conditional roles. */}
                 {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
                 <div
-                    aria-describedby={routeName ? descId : undefined}
-                    className={cx(s.SettingsItem_container_line, routeName && s.SettingsItem_container__route)}
-                    role={routeName ? 'button' : undefined}
-                    tabIndex={routeName ? 0 : undefined}
-                    onClick={routeName ? handleRouteChange : undefined}
-                    onKeyDown={routeName ? activateOnKeyDown(handleRouteActivation) : undefined}
+                    aria-describedby={hasTitleAction ? descId : undefined}
+                    className={cx(s.SettingsItem_container_line, hasTitleAction && s.SettingsItem_container__route)}
+                    role={hasTitleAction ? 'button' : undefined}
+                    tabIndex={hasTitleAction ? 0 : undefined}
+                    onClick={hasTitleAction ? handleTitleClick : undefined}
+                    onKeyDown={hasTitleAction ? activateOnKeyDown(runTitleAction) : undefined}
                 >
                     {icon && (
                         <Icon
@@ -212,6 +240,7 @@ function SettingsItemComponent({
                     s.SettingsItem_container_children,
                     routeName && s.SettingsItem_container__withRoute,
                     routeName && s.SettingsItem__hover,
+                    childrenClassName,
                 )}
                 onClick={(e) => {
                     if (routeName) {

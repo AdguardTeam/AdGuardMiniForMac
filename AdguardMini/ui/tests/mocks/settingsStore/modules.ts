@@ -27,6 +27,9 @@ export enum RouteName {
     filters = 'filters',
     contact_support = 'contact_support',
     safari_protection = 'safari_protection',
+    safari_extensions = 'safari_extensions',
+    settings = 'settings',
+    language_specific = 'language_specific',
 }
 
 /**
@@ -36,4 +39,7 @@ export enum RouteName {
 export enum SettingsEvent {
     FlagClick = 'flag_click',
     MonthlyClick = 'monthly_click',
+    PrivacyMailProtectionPaywallClick = 'privacy_mail_protection_paywall_click',
+    PrivacyMailProtectionToggleOffClick = 'privacy_mail_protection_toggle_off_click',
+    PrivacyMailProtectionToggleOnClick = 'privacy_mail_protection_toggle_on_click',
 }

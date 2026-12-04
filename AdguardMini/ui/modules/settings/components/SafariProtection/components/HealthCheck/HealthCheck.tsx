@@ -87,11 +87,16 @@ function HealthCheckComponent({ setShowConsent }: HealthCheckProps) {
 
     const hasAdBlockingDisabled = !blockAds;
 
-    const hasAnnoyanceBlockingDisabled = !blockSocialButtons
-        && !blockCookieNotice
-        && !blockPopups
-        && !blockWidgets
-        && !blockOtherAnnoyance;
+    const filters = safariProtection.filters;
+    const definedGroups = filters.filtersIndex.definedGroups || {};
+    const areAnnoyanceGroupsEnabled = filters.isGroupEnabled(definedGroups.annoyances)
+        && filters.isGroupEnabled(definedGroups.socialWidgets);
+    const hasAnnoyanceBlockingDisabled = !areAnnoyanceGroupsEnabled
+        || (!blockSocialButtons
+            && !blockCookieNotice
+            && !blockPopups
+            && !blockWidgets
+            && !blockOtherAnnoyance);
 
     const cards = [
         hasExtensionsDisabled && (

@@ -38,6 +38,13 @@ function AnnoyanceBlockingDisabledCardComponent({ setShowConsent }: AnnoyanceBlo
     const notifyError = useNotificationSomethingWentWrongText();
 
     const enableAllAnnoyanceBlocking = async () => {
+        // A switched-off group keeps the filters selected but out of filtering.
+        const groupError = await filters.ensureGroupEnabled(filtersIndex.definedGroups.annoyances);
+        if (groupError) {
+            notifyError();
+            return;
+        }
+
         const socialError = await safariProtection.updateBlockSocialButtons(true);
         if (socialError) {
             notifyError();

@@ -41,9 +41,14 @@ function AdBlockingSectionComponent() {
         }
     };
 
-    const onToggleLanguageSpecific = (value: boolean) => {
+    const definedGroups = filters.filtersIndex.definedGroups || {};
+
+    const onToggleLanguageSpecific = async (value: boolean) => {
         telemetry.trackEvent(SettingsEvent.LanguageAdBlockingClick);
-        return filters.updateLanguageSpecific(value);
+        const error = await filters.switchFiltersGroup(definedGroups.languageSpecific, value);
+        if (error) {
+            notifyError();
+        }
     };
 
     return (
@@ -71,7 +76,7 @@ function AdBlockingSectionComponent() {
                 setValue={onToggleLanguageSpecific}
                 title={translate('safari.protection.block.language')}
                 trackEventOnRouteChange={SettingsEvent.LanguageAdBlockingSettingsClick}
-                value={filters.languageSpecific}
+                value={filters.isGroupEnabled(definedGroups.languageSpecific)}
             />
             <AdvancedRulesSwitch />
         </div>

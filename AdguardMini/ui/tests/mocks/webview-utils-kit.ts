@@ -243,3 +243,14 @@ export abstract class PlatformRequest<
     public abstract processResponse(bytes: Uint8Array): ReturnValue;
 }
 
+
+/**
+ * Stand-in for the package helper that reports whether a protobuf string
+ * field carries a value.
+ *
+ * @param value Value to check.
+ * @returns Whether the value is a non-empty string.
+ */
+export function isInitializedString(value: unknown): value is string {
+    return typeof value === 'string' && value.length > 0;
+}

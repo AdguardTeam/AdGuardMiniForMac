@@ -23,16 +23,62 @@ protocol MailRulesProviding {
     func getUserRules() -> [FilterRule]
 }
 
-/// Adapts the filter-list manager to the narrow Mail rules source.
-struct FLMMailRulesSource: MailRulesProviding {
-    private let filterListManager: FLMProtocol
+/// The filter-list manager surface the Mail rules source reads.
+protocol MailFilterListLookup: MailRulesProviding {
+    /// Group a stored filter belongs to; `nil` when the filter is unknown.
+    func groupId(of filterId: Int) -> Int?
+}
 
-    init(_ filterListManager: FLMProtocol) {
-        self.filterListManager = filterListManager
+/// Adapts the filter-list manager to the lookup the Mail rules source reads.
+struct MailFilterList: MailFilterListLookup {
+    private let manager: FLMProtocol
+
+    init(_ manager: FLMProtocol) {
+        self.manager = manager
+    }
+
+    func groupId(of filterId: Int) -> Int? {
+        self.manager.getFilter(filterId)?.groupId
     }
 
     func isFilterEnabled(_ filterId: Int) -> Bool {
-        self.filterListManager.isFilterEnabled(filterId)
+        self.manager.isFilterEnabled(filterId)
+    }
+
+    func getRules(for filterId: Int) -> [FilterRule] {
+        self.manager.getRules(for: filterId)
+    }
+
+    func getUserRules() -> [FilterRule] {
+        self.manager.getUserRules()
+    }
+
+    func isUserRulesEnabled() -> Bool {
+        self.manager.isUserRulesEnabled()
+    }
+}
+
+/// Adapts the filter-list manager to the narrow Mail rules source.
+struct FLMMailRulesSource: MailRulesProviding {
+    private let filterListManager: MailFilterListLookup
+
+    /// Group switches, read from `UserDefaults` through the stateless, thread-safe settings manager.
+    private let userSettings: DisabledFilterGroupsProviding
+
+    init(_ filterListManager: MailFilterListLookup, userSettings: DisabledFilterGroupsProviding) {
+        self.filterListManager = filterListManager
+        self.userSettings = userSettings
+    }
+
+    func isFilterEnabled(_ filterId: Int) -> Bool {
+        // A selected filter of a switched-off group is not applied.
+        let groupState = FilterGroupState(disabledGroupIds: self.userSettings.disabledGroupIds)
+        guard let groupId = self.filterListManager.groupId(of: filterId),
+              groupState.isGroupEnabled(groupId)
+        else {
+            return false
+        }
+        return self.filterListManager.isFilterEnabled(filterId)
     }
 
     func isUserRulesEnabled() -> Bool {

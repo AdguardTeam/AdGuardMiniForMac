@@ -7,5 +7,5 @@ export * from './GetFiltersIndexRequest';
 export * from './GetFiltersMetadataRequest';
 export * from './RequestFiltersUpdateRequest';
 export * from './UpdateCustomFilterRequest';
+export * from './UpdateFiltersGroupRequest';
 export * from './UpdateFiltersRequest';
-export * from './UpdateLanguageSpecificRequest';

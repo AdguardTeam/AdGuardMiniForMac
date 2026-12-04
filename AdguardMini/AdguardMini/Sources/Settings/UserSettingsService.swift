@@ -17,7 +17,7 @@ protocol UserSettingsService: AnyObject, Sendable {
     var firstRun: Bool { get }
 
     // MARK: Properties without side effects
-    var languageSpecific:          Bool { get set }
+    var disabledGroupIds:          [Int] { get set }
     var lastFiltersUpdateTime:     Date { get set }
     var quitReaction:              QuitReaction { get set }
     var userConsent:               [Int] { get set }
@@ -137,9 +137,9 @@ extension UserSettingsServiceImpl: UserSettingsService {
 
     // MARK: Properties without side effects
 
-    var languageSpecific: Bool {
-        get { self.userSettingsManager.languageSpecific }
-        set { self.userSettingsManager.languageSpecific = newValue }
+    var disabledGroupIds: [Int] {
+        get { self.userSettingsManager.disabledGroupIds }
+        set { self.userSettingsManager.disabledGroupIds = newValue }
     }
 
     var quitReaction: QuitReaction {

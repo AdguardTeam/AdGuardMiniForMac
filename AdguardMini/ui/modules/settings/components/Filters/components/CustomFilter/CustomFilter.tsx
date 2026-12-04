@@ -71,11 +71,14 @@ function CustomFilterComponent({
 
     const format = useDateFormat();
     const date = format(timeUpdated * 1000, DATE_FORMAT.day_month_year);
+    // A filter of a switched-off group keeps its selection but is not applied.
+    const isGroupDisabled = !filters.isGroupEnabled(filter.groupId);
     return (
         <div className={s.CustomFilter}>
             <Checkbox
                 checked={enabledFilters.has(id)}
                 className={s.CustomFilter_checkbox}
+                muted={isGroupDisabled}
                 onChange={onStateChange}
             />
             <div className={s.CustomFilter_text}>

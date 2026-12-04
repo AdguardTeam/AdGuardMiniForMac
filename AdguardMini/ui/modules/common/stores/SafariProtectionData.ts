@@ -36,9 +36,10 @@ export class SafariProtectionData {
     public get blockAds() {
         const { recommendedFiltersByGroups, filtersIndex } = this.filters;
         const definedGroups = filtersIndex.definedGroups || {};
-        return !!recommendedFiltersByGroups[definedGroups.adBlocking]?.every(
-            (id) => this.enabledFilters.includes(id),
-        );
+        return this.filters.isGroupEnabled(definedGroups.adBlocking)
+            && !!recommendedFiltersByGroups[definedGroups.adBlocking]?.every(
+                (id) => this.enabledFilters.includes(id),
+            );
     }
 
     /**
@@ -47,7 +48,9 @@ export class SafariProtectionData {
      */
     public get blockSearchAds() {
         const { filtersIndex } = this.filters;
-        return !this.enabledFilters.includes(filtersIndex.unblockSearchAdsFilterId);
+        const definedGroups = filtersIndex.definedGroups || {};
+        return this.filters.isGroupEnabled(definedGroups.other)
+            && !this.enabledFilters.includes(filtersIndex.unblockSearchAdsFilterId);
     }
 
     /**
@@ -80,9 +83,12 @@ export class SafariProtectionData {
      * Whether all recommended privacy (tracker-blocking) filters are enabled.
      */
     public get blockTrackers() {
-        return !!this.trackerBlockingFiltersIds?.every(
-            (id) => this.enabledFilters.includes(id),
-        );
+        const { filtersIndex } = this.filters;
+        const definedGroups = filtersIndex.definedGroups || {};
+        return this.filters.isGroupEnabled(definedGroups.privacy)
+            && !!this.trackerBlockingFiltersIds?.every(
+                (id) => this.enabledFilters.includes(id),
+            );
     }
 
     /**
@@ -91,9 +97,10 @@ export class SafariProtectionData {
     public get blockSocialButtons() {
         const { recommendedFiltersByGroups, filtersIndex } = this.filters;
         const definedGroups = filtersIndex.definedGroups || {};
-        return !!recommendedFiltersByGroups[definedGroups.socialWidgets]?.every(
-            (id) => this.enabledFilters.includes(id),
-        );
+        return this.filters.isGroupEnabled(definedGroups.socialWidgets)
+            && !!recommendedFiltersByGroups[definedGroups.socialWidgets]?.every(
+                (id) => this.enabledFilters.includes(id),
+            );
     }
 
     /**
@@ -101,7 +108,9 @@ export class SafariProtectionData {
      */
     public get blockCookieNotice() {
         const { filtersIndex } = this.filters;
-        return this.enabledFilters.includes(filtersIndex.cookieNoticeFilterId);
+        const definedGroups = filtersIndex.definedGroups || {};
+        return this.filters.isGroupEnabled(definedGroups.annoyances)
+            && this.enabledFilters.includes(filtersIndex.cookieNoticeFilterId);
     }
 
     /**
@@ -109,7 +118,9 @@ export class SafariProtectionData {
      */
     public get blockEmailTrackers() {
         const { filtersIndex } = this.filters;
-        return this.enabledFilters.includes(filtersIndex.mailTrackingProtectionId);
+        const definedGroups = filtersIndex.definedGroups || {};
+        return this.filters.isGroupEnabled(definedGroups.privacy)
+            && this.enabledFilters.includes(filtersIndex.mailTrackingProtectionId);
     }
 
     /**
@@ -117,7 +128,9 @@ export class SafariProtectionData {
      */
     public get blockPopups() {
         const { filtersIndex } = this.filters;
-        return this.enabledFilters.includes(filtersIndex.popUpsFilterId);
+        const definedGroups = filtersIndex.definedGroups || {};
+        return this.filters.isGroupEnabled(definedGroups.annoyances)
+            && this.enabledFilters.includes(filtersIndex.popUpsFilterId);
     }
 
     /**
@@ -125,7 +138,9 @@ export class SafariProtectionData {
      */
     public get blockWidgets() {
         const { filtersIndex } = this.filters;
-        return this.enabledFilters.includes(filtersIndex.widgetsFilterId);
+        const definedGroups = filtersIndex.definedGroups || {};
+        return this.filters.isGroupEnabled(definedGroups.annoyances)
+            && this.enabledFilters.includes(filtersIndex.widgetsFilterId);
     }
 
     /**
@@ -133,14 +148,19 @@ export class SafariProtectionData {
      */
     public get blockOtherAnnoyance() {
         const { filtersIndex } = this.filters;
-        return this.enabledFilters.includes(filtersIndex.otherAnnoyanceFilterId);
+        const definedGroups = filtersIndex.definedGroups || {};
+        return this.filters.isGroupEnabled(definedGroups.annoyances)
+            && this.enabledFilters.includes(filtersIndex.otherAnnoyanceFilterId);
     }
 
     /**
      * Count of enabled custom filters.
      */
     public get enabledCustomFiltersCount() {
-        const { filters: { customFilters } } = this.filters;
+        const { customFilters } = this.filters.filters;
+        if (!this.filters.isGroupEnabled(this.filters.filtersIndex.customGroupId)) {
+            return 0;
+        }
         const enabledCustomFilters = customFilters.filter(({ enabled }) => enabled);
         return enabledCustomFilters.length;
     }

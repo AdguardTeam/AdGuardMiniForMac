@@ -680,6 +680,7 @@
 				Core/KeychainManager.swift,
 				Core/Models/QuitReaction.swift,
 				Core/RestartableService.swift,
+				Filters/FilterGroupState.swift,
 				Filters/FilteringDecision.swift,
 				Filters/FiltersIndex.swift,
 				Filters/Models/BlockerConversionError.swift,

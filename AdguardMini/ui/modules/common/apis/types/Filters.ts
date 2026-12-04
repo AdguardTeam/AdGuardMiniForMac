@@ -9,7 +9,6 @@ export class Filters extends pb_1.Message {
     constructor(data?: any[] | {
         filters?: Filter[];
         customFilters?: Filter[];
-        languageSpecific?: boolean;
     }) {
         super();
         pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [1, 2], this.#one_of_decls);
@@ -19,9 +18,6 @@ export class Filters extends pb_1.Message {
             }
             if ("customFilters" in data && data.customFilters != undefined) {
                 this.customFilters = data.customFilters;
-            }
-            if ("languageSpecific" in data && data.languageSpecific != undefined) {
-                this.languageSpecific = data.languageSpecific;
             }
         }
     }
@@ -37,16 +33,9 @@ export class Filters extends pb_1.Message {
     set customFilters(value: Filter[]) {
         pb_1.Message.setRepeatedWrapperField(this, 2, value);
     }
-    get languageSpecific() {
-        return pb_1.Message.getFieldWithDefault(this, 3, false) as boolean;
-    }
-    set languageSpecific(value: boolean) {
-        pb_1.Message.setField(this, 3, value);
-    }
     static fromObject(data: {
         filters?: ReturnType<typeof Filter.prototype.toObject>[];
         customFilters?: ReturnType<typeof Filter.prototype.toObject>[];
-        languageSpecific?: boolean;
     }): Filters {
         const message = new Filters({});
         if (data.filters != null) {
@@ -55,25 +44,18 @@ export class Filters extends pb_1.Message {
         if (data.customFilters != null) {
             message.customFilters = data.customFilters.map(item => Filter.fromObject(item));
         }
-        if (data.languageSpecific != null) {
-            message.languageSpecific = data.languageSpecific;
-        }
         return message;
     }
     toObject() {
         const data: {
             filters?: ReturnType<typeof Filter.prototype.toObject>[];
             customFilters?: ReturnType<typeof Filter.prototype.toObject>[];
-            languageSpecific?: boolean;
         } = {};
         if (this.filters != null) {
             data.filters = this.filters.map((item: Filter) => item.toObject());
         }
         if (this.customFilters != null) {
             data.customFilters = this.customFilters.map((item: Filter) => item.toObject());
-        }
-        if (this.languageSpecific != null) {
-            data.languageSpecific = this.languageSpecific;
         }
         return data;
     }
@@ -85,8 +67,6 @@ export class Filters extends pb_1.Message {
             writer.writeRepeatedMessage(1, this.filters, (item: Filter) => item.serialize(writer));
         if (this.customFilters.length)
             writer.writeRepeatedMessage(2, this.customFilters, (item: Filter) => item.serialize(writer));
-        if (this.languageSpecific != false)
-            writer.writeBool(3, this.languageSpecific);
         if (!w)
             return writer.getResultBuffer();
     }
@@ -101,9 +81,6 @@ export class Filters extends pb_1.Message {
                     break;
                 case 2:
                     reader.readMessage(message.customFilters, () => pb_1.Message.addToRepeatedWrapperField(message, 2, Filter.deserialize(reader), Filter));
-                    break;
-                case 3:
-                    message.languageSpecific = reader.readBool();
                     break;
                 default: reader.skipField();
             }
@@ -318,6 +295,96 @@ export class FiltersUpdate extends pb_1.Message {
     }
     static deserializeBinary(bytes: Uint8Array): FiltersUpdate {
         return FiltersUpdate.deserialize(bytes);
+    }
+}
+export class FilterGroupUpdate extends pb_1.Message {
+    #one_of_decls: number[][] = [];
+    constructor(data?: any[] | {
+        groupId?: number;
+        isEnabled?: boolean;
+    }) {
+        super();
+        pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+        if (!Array.isArray(data) && typeof data == "object") {
+            if ("groupId" in data && data.groupId != undefined) {
+                this.groupId = data.groupId;
+            }
+            if ("isEnabled" in data && data.isEnabled != undefined) {
+                this.isEnabled = data.isEnabled;
+            }
+        }
+    }
+    get groupId() {
+        return pb_1.Message.getFieldWithDefault(this, 1, 0) as number;
+    }
+    set groupId(value: number) {
+        pb_1.Message.setField(this, 1, value);
+    }
+    get isEnabled() {
+        return pb_1.Message.getFieldWithDefault(this, 2, false) as boolean;
+    }
+    set isEnabled(value: boolean) {
+        pb_1.Message.setField(this, 2, value);
+    }
+    static fromObject(data: {
+        groupId?: number;
+        isEnabled?: boolean;
+    }): FilterGroupUpdate {
+        const message = new FilterGroupUpdate({});
+        if (data.groupId != null) {
+            message.groupId = data.groupId;
+        }
+        if (data.isEnabled != null) {
+            message.isEnabled = data.isEnabled;
+        }
+        return message;
+    }
+    toObject() {
+        const data: {
+            groupId?: number;
+            isEnabled?: boolean;
+        } = {};
+        if (this.groupId != null) {
+            data.groupId = this.groupId;
+        }
+        if (this.isEnabled != null) {
+            data.isEnabled = this.isEnabled;
+        }
+        return data;
+    }
+    serialize(): Uint8Array;
+    serialize(w: pb_1.BinaryWriter): void;
+    serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+        const writer = w || new pb_1.BinaryWriter();
+        if (this.groupId != 0)
+            writer.writeInt32(1, this.groupId);
+        if (this.isEnabled != false)
+            writer.writeBool(2, this.isEnabled);
+        if (!w)
+            return writer.getResultBuffer();
+    }
+    static deserialize(bytes: Uint8Array | pb_1.BinaryReader): FilterGroupUpdate {
+        const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new FilterGroupUpdate();
+        while (reader.nextField()) {
+            if (reader.isEndGroup())
+                break;
+            switch (reader.getFieldNumber()) {
+                case 1:
+                    message.groupId = reader.readInt32();
+                    break;
+                case 2:
+                    message.isEnabled = reader.readBool();
+                    break;
+                default: reader.skipField();
+            }
+        }
+        return message;
+    }
+    serializeBinary(): Uint8Array {
+        return this.serialize();
+    }
+    static deserializeBinary(bytes: Uint8Array): FilterGroupUpdate {
+        return FilterGroupUpdate.deserialize(bytes);
     }
 }
 export class FiltersEnabledIds extends pb_1.Message {
@@ -1261,9 +1328,10 @@ export class FiltersIndex extends pb_1.Message {
         recommendedFiltersIdsByGroupDict?: Map<number, FiltersIds>;
         otherFiltersIdsByGroupDict?: Map<number, FiltersIds>;
         customGroupId?: number;
+        disabledGroupIds?: number[];
     }) {
         super();
-        pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [9], this.#one_of_decls);
+        pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [9, 14], this.#one_of_decls);
         if (!Array.isArray(data) && typeof data == "object") {
             if ("unblockSearchAdsFilterId" in data && data.unblockSearchAdsFilterId != undefined) {
                 this.unblockSearchAdsFilterId = data.unblockSearchAdsFilterId;
@@ -1303,6 +1371,9 @@ export class FiltersIndex extends pb_1.Message {
             }
             if ("customGroupId" in data && data.customGroupId != undefined) {
                 this.customGroupId = data.customGroupId;
+            }
+            if ("disabledGroupIds" in data && data.disabledGroupIds != undefined) {
+                this.disabledGroupIds = data.disabledGroupIds;
             }
         }
         if (!this.filtersByGroups)
@@ -1393,6 +1464,12 @@ export class FiltersIndex extends pb_1.Message {
     set customGroupId(value: number) {
         pb_1.Message.setField(this, 13, value);
     }
+    get disabledGroupIds() {
+        return pb_1.Message.getFieldWithDefault(this, 14, []) as number[];
+    }
+    set disabledGroupIds(value: number[]) {
+        pb_1.Message.setField(this, 14, value);
+    }
     static fromObject(data: {
         unblockSearchAdsFilterId?: number;
         mailTrackingProtectionId?: number;
@@ -1413,6 +1490,7 @@ export class FiltersIndex extends pb_1.Message {
             [key: number]: ReturnType<typeof FiltersIds.prototype.toObject>;
         };
         customGroupId?: number;
+        disabledGroupIds?: number[];
     }): FiltersIndex {
         const message = new FiltersIndex({});
         if (data.unblockSearchAdsFilterId != null) {
@@ -1454,6 +1532,9 @@ export class FiltersIndex extends pb_1.Message {
         if (data.customGroupId != null) {
             message.customGroupId = data.customGroupId;
         }
+        if (data.disabledGroupIds != null) {
+            message.disabledGroupIds = data.disabledGroupIds;
+        }
         return message;
     }
     toObject() {
@@ -1477,6 +1558,7 @@ export class FiltersIndex extends pb_1.Message {
                 [key: number]: ReturnType<typeof FiltersIds.prototype.toObject>;
             };
             customGroupId?: number;
+            disabledGroupIds?: number[];
         } = {};
         if (this.unblockSearchAdsFilterId != null) {
             data.unblockSearchAdsFilterId = this.unblockSearchAdsFilterId;
@@ -1516,6 +1598,9 @@ export class FiltersIndex extends pb_1.Message {
         }
         if (this.customGroupId != null) {
             data.customGroupId = this.customGroupId;
+        }
+        if (this.disabledGroupIds != null) {
+            data.disabledGroupIds = this.disabledGroupIds;
         }
         return data;
     }
@@ -1561,6 +1646,8 @@ export class FiltersIndex extends pb_1.Message {
         }
         if (this.customGroupId != 0)
             writer.writeInt32(13, this.customGroupId);
+        if (this.disabledGroupIds.length)
+            writer.writePackedInt32(14, this.disabledGroupIds);
         if (!w)
             return writer.getResultBuffer();
     }
@@ -1620,6 +1707,9 @@ export class FiltersIndex extends pb_1.Message {
                     break;
                 case 13:
                     message.customGroupId = reader.readInt32();
+                    break;
+                case 14:
+                    message.disabledGroupIds = reader.readPackedInt32();
                     break;
                 default: reader.skipField();
             }

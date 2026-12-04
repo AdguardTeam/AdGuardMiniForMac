@@ -6,9 +6,9 @@ import { observer } from 'mobx-react-lite';
 import { useState } from 'preact/hooks';
 
 import { buttonProps } from 'Common/lib/keyboardActivation';
-import { NotificationContext, NotificationsQueueType, NotificationsQueueIconType, RouteName, SettingsEvent } from 'Modules/settings/store/modules';
 import { useSettingsStore, useDateFormat, DATE_FORMAT, usePayedFuncsTitle } from 'SettingsLib/hooks';
 import { getNotificationSomethingWentWrongText } from 'SettingsLib/utils/translate';
+import { NotificationContext, NotificationsQueueType, NotificationsQueueIconType, RouteName, SettingsEvent } from 'SettingsStore/modules';
 import theme from 'Theme';
 import { ExternalLink, Text, ConsentModal } from 'UILib';
 
@@ -35,9 +35,9 @@ function FilterComponent({
     const {
         enabledFilters,
         filtersMap,
-        filtersIndex: { definedGroups, mailTrackingProtectionId },
-        languageSpecific,
+        filtersIndex: { mailTrackingProtectionId },
     } = filters;
+    const definedGroups = filters.filtersIndex.definedGroups || {};
 
     const format = useDateFormat();
 
@@ -97,7 +97,10 @@ function FilterComponent({
     const timeUpdated = Number(serverFilter?.timeUpdated || filter.timeUpdated) * 1000;
     const date = format(timeUpdated, DATE_FORMAT.hours_minutes_day_month_year);
 
-    const showLanguageSpecificDisabled = filter.groupId === definedGroups.languageSpecific && !languageSpecific;
+    const showLanguageSpecificDisabled = filter.groupId === definedGroups.languageSpecific
+        && !filters.isGroupEnabled(definedGroups.languageSpecific);
+    // A filter of a switched-off group keeps its selection but is not applied.
+    const isGroupDisabled = !filters.isGroupEnabled(filter.groupId);
     const showPayedFuncsTitle = !!payedFuncsTitle && filter.id === mailTrackingProtectionId;
     return (
         <>
@@ -143,6 +146,7 @@ function FilterComponent({
                 )}
                 description={filter.description}
                 id={`filter_${filter.id}`}
+                muted={isGroupDisabled}
                 setValue={onFilterUpdate}
                 title={filter.title}
                 value={enabledFilters.has(filter.id)}

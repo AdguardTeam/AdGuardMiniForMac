@@ -146,6 +146,12 @@ final class SafariConverterImpl: @unchecked Sendable {
         }
     }
 
+    /// Converts and saves rules for every content blocker.
+    ///
+    /// A blocker that lost all its rules is converted too. An empty conversion
+    /// returns `EMPTY_RESULT_JSON`, which replaces the old file so the previous
+    /// rules stop applying. That is why the loop goes over
+    /// `ContentBlockerType.allCases` and not over the produced map.
     private func convertAndSaveGroups(
         groups: [ContentBlockerType: [String]],
         progress: Progress
@@ -158,7 +164,9 @@ final class SafariConverterImpl: @unchecked Sendable {
                 await withTaskGroup(
                     of: SafariConversionResult.self
                 ) { taskGroup in
-                    for (contentBlockerType, rules) in conversionGroups where !rules.isEmpty {
+                    // Every blocker, not the produced map: an emptied one must overwrite its stale JSON.
+                    for contentBlockerType in ContentBlockerType.allCases {
+                        let rules = conversionGroups[contentBlockerType] ?? []
                         let safariBlockerType = SafariBlockerType(contentBlockerType)
                         taskGroup.addTask {
                             await stateDelegate?.onStartConversion(blockerType: safariBlockerType)

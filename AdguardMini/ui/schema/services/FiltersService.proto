@@ -18,6 +18,8 @@ service FiltersService {
     rpc DeleteCustomFilters(CustomFiltersToDelete) returns (OptionalError);
     /* Update filters settings */
     rpc UpdateFilters(FiltersUpdate) returns (OptionalError);
+    /* Switch a whole filter group on or off */
+    rpc UpdateFiltersGroup(FilterGroupUpdate) returns (OptionalError);
     /* Get filters index */
     rpc GetFiltersIndex(EmptyValue) returns (FiltersIndex);
     /* Update custom filter */
@@ -26,6 +28,4 @@ service FiltersService {
     rpc RequestFiltersUpdate(EmptyValue) returns (EmptyValue);
     /* Request filters divided by safari extension */
     rpc GetFiltersGroupedByExtensions(EmptyValue) returns (FiltersGroupedByExtensions);
-    /* Update language specific */
-    rpc UpdateLanguageSpecific(BoolValue) returns (EmptyValue);
 }

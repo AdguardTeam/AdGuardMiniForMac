@@ -8,6 +8,33 @@ import { SafariProtectionData } from 'Common/stores/SafariProtectionData';
 import type { Filters } from './Filters';
 
 /**
+ * Turns the group on when the switch enables blocking, then moves the
+ * filters: a selected filter of a switched-off group is not applied.
+ * @param filtersStore Full Filters store the switch writes through.
+ * @param groupId Group the filters belong to.
+ * @param filterIds Filter IDs to switch.
+ * @param value Whether blocking should be enabled.
+ * @returns The request error, if a step failed.
+ */
+async function switchGroupFilters(
+    filtersStore: Filters,
+    groupId: number,
+    filterIds: number[] | undefined,
+    value: boolean,
+) {
+    if (!filterIds) {
+        return;
+    }
+    if (value) {
+        const groupError = await filtersStore.ensureGroupEnabled(groupId);
+        if (groupError) {
+            return groupError;
+        }
+    }
+    return filtersStore.switchFiltersState(filterIds, value);
+}
+
+/**
  * Settings-only Safari Protection store.
  *
  * Extends the shared read-only {@link SafariProtectionData} with
@@ -56,7 +83,9 @@ export class SafariProtection extends SafariProtectionData {
     public async updateBlockAds(value: boolean) {
         const { recommendedFiltersByGroups, filtersIndex } = this.filters;
         const definedGroups = filtersIndex.definedGroups || {};
-        return this.filtersStore.switchFiltersState(
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.adBlocking,
             recommendedFiltersByGroups[definedGroups.adBlocking],
             value,
         );
@@ -69,7 +98,10 @@ export class SafariProtection extends SafariProtectionData {
      */
     public async updateBlockSearchAds(value: boolean) {
         const { filtersIndex } = this.filters;
-        return this.filtersStore.switchFiltersState(
+        const definedGroups = filtersIndex.definedGroups || {};
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.other,
             [filtersIndex.unblockSearchAdsFilterId],
             !value,
         );
@@ -81,11 +113,14 @@ export class SafariProtection extends SafariProtectionData {
      * @param value Whether tracker blocking should be enabled.
      */
     public async updateBlockTrackers(value: boolean) {
-        const ids = this.trackerBlockingFiltersIds;
-        if (!ids) {
-            return;
-        }
-        return this.filtersStore.switchFiltersState(ids, value);
+        const { filtersIndex } = this.filters;
+        const definedGroups = filtersIndex.definedGroups || {};
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.privacy,
+            this.trackerBlockingFiltersIds,
+            value,
+        );
     }
 
     /**
@@ -95,7 +130,10 @@ export class SafariProtection extends SafariProtectionData {
      */
     public async updateBlockEmailTrackers(value: boolean) {
         const { filtersIndex } = this.filters;
-        return this.filtersStore.switchFiltersState(
+        const definedGroups = filtersIndex.definedGroups || {};
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.privacy,
             [filtersIndex.mailTrackingProtectionId],
             value,
         );
@@ -109,7 +147,9 @@ export class SafariProtection extends SafariProtectionData {
     public async updateBlockSocialButtons(value: boolean) {
         const { recommendedFiltersByGroups, filtersIndex } = this.filters;
         const definedGroups = filtersIndex.definedGroups || {};
-        return this.filtersStore.switchFiltersState(
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.socialWidgets,
             recommendedFiltersByGroups[definedGroups.socialWidgets],
             value,
         );
@@ -122,7 +162,10 @@ export class SafariProtection extends SafariProtectionData {
      */
     public async updateBlockCookieNotice(value: boolean) {
         const { filtersIndex } = this.filters;
-        return this.filtersStore.switchFiltersState(
+        const definedGroups = filtersIndex.definedGroups || {};
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.annoyances,
             [filtersIndex.cookieNoticeFilterId],
             value,
         );
@@ -135,7 +178,10 @@ export class SafariProtection extends SafariProtectionData {
      */
     public async updateBlockPopups(value: boolean) {
         const { filtersIndex } = this.filters;
-        return this.filtersStore.switchFiltersState(
+        const definedGroups = filtersIndex.definedGroups || {};
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.annoyances,
             [filtersIndex.popUpsFilterId],
             value,
         );
@@ -148,7 +194,10 @@ export class SafariProtection extends SafariProtectionData {
      */
     public async updateBlockWidgets(value: boolean) {
         const { filtersIndex } = this.filters;
-        return this.filtersStore.switchFiltersState(
+        const definedGroups = filtersIndex.definedGroups || {};
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.annoyances,
             [filtersIndex.widgetsFilterId],
             value,
         );
@@ -161,7 +210,10 @@ export class SafariProtection extends SafariProtectionData {
      */
     public async updateBlockOther(value: boolean) {
         const { filtersIndex } = this.filters;
-        return this.filtersStore.switchFiltersState(
+        const definedGroups = filtersIndex.definedGroups || {};
+        return switchGroupFilters(
+            this.filtersStore,
+            definedGroups.annoyances,
             [filtersIndex.otherAnnoyanceFilterId],
             value,
         );

@@ -126,11 +126,14 @@ final class SafariFiltersUpdaterImpl: RestartableServiceBase, SafariFiltersUpdat
 
                     try self.checkCancellation(progress)
 
-                    if !self.userSettingsService.languageSpecific {
-                        rawFilters = rawFilters.filter { filter in
-                            filter.groupId != FiltersDefinedGroup.languageSpecific.id
-                        }
-                    }
+                    // A switched-off group keeps its filters selected but out of filtering.
+                    let groupState = FilterGroupState(
+                        disabledGroupIds: self.userSettingsService.disabledGroupIds
+                    )
+                    rawFilters = groupState.active(
+                        rawFilters,
+                        userRulesId: self.filterListManager.constants.userRulesId
+                    )
 
                     LogInfo("\(LogTag.safari) getActiveRulesInfo end (ID: \(updateId)), \(stageStart.elapsedMs())")
                     progress.completedUnitCount += 1

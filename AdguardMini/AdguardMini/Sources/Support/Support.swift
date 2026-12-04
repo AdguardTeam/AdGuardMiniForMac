@@ -391,7 +391,8 @@ extension SupportImpl: ReportSiteProtocol {
             extensionsEnabled: self.userSettings.adguardExtra,
             advancedRules: self.userSettings.advancedRules,
             lastFiltersUpdate: self.userSettings.lastFiltersUpdateTime,
-            languageSpecificAdblocking: self.filtersSupervisor.languageSpecific
+            languageSpecificAdblocking: !self.filtersSupervisor.disabledGroupIds
+                .contains(FiltersDefinedGroup.languageSpecific.id)
         )
 
         return SiteReportUrlBuilder.makeUrl(

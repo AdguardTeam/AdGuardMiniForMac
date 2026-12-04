@@ -39,7 +39,7 @@ enum VersionedMigration {
 
     /// The current version that includes all registered migrations.
     /// Bump this when adding a new migration.
-    static let currentVersion = 2000
+    static let currentVersion = 20_261_203
 
     // MARK: - Run
 
@@ -102,6 +102,9 @@ enum VersionedMigration {
         try await Self.tryUpdate(from: savedVersion, version: 2000) {
             Self.migrateToSharedKeychain()
         }
+        try await Self.tryUpdate(from: savedVersion, version: 20_261_203) {
+            Self.migrateLanguageSpecificGroup()
+        }
     }
 
     // MARK: - Helper
@@ -118,6 +121,35 @@ enum VersionedMigration {
         try await action()
         let elapsed = Date().timeIntervalSince(start) * 1000
         LogInfo("\(tag) Migration for version \(version) completed in \(String(format: "%.1f", elapsed))ms")
+    }
+
+    // MARK: - Language-Specific Group Migration
+
+    /// Moves the old `languageSpecific` preference into the group set: a
+    /// switched-off flag becomes group 7 in `disabledGroupIds`, then the
+    /// preference is removed.
+    private static func migrateLanguageSpecificGroup() {
+        let migrationTag = "[Language Specific Group Migration]"
+        let legacyKey = "languageSpecific"
+        let defaults = UserDefaults.standard
+
+        guard defaults.object(forKey: legacyKey) != nil else {
+            LogInfo("\(migrationTag) no legacy preference, skipping")
+            return
+        }
+
+        if !defaults.bool(forKey: legacyKey) {
+            let disabledKey = SettingsKey.disabledGroupIds.rawValue
+            var ids = defaults.array(forKey: disabledKey) as? [Int] ?? []
+            let languageSpecificGroupId = FiltersDefinedGroup.languageSpecific.id
+            if !ids.contains(languageSpecificGroupId) {
+                ids.append(languageSpecificGroupId)
+                defaults.set(ids.sorted(), forKey: disabledKey)
+            }
+            LogInfo("\(migrationTag) moved group \(languageSpecificGroupId) into disabledGroupIds")
+        }
+
+        defaults.removeObject(forKey: legacyKey)
     }
 
     // MARK: - Shared Keychain Migration

@@ -24,14 +24,14 @@
 	<false/>
 	<key>userConsent</key>
 	<array/>
+	<key>disabledGroupIds</key>
+	<array/>
 	<key>firstRun</key>
 	<true/>
 	<key>quitOption</key>
 	<integer>0</integer>
 	<key>themeOption</key>
 	<integer>0</integer>
-	<key>languageSpecific</key>
-	<true/>
 	<key>lastError</key>
 	<string>&quot;&quot;</string>
 	<key>updateChannel</key>

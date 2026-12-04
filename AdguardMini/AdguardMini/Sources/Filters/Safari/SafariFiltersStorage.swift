@@ -76,7 +76,7 @@ extension SafariFiltersStorageImpl: SafariFiltersStorage {
             do {
                 if type != .advanced {
                     try FileManager.default.removeItem(at: self.rulesUrl(for: type))
-                    return
+                    continue
                 }
 
                 let items = try FileManager.default.contentsOfDirectory(

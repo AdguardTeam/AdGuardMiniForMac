@@ -14,6 +14,12 @@ import AML
 
 // MARK: Protocols for APIs, which Import uses for modifying data in app
 
+/// Group identifiers of the legacy AdGuard for Safari settings.
+enum LegacyFilterGroupId {
+    /// The legacy settings number the user-added filters as group 0.
+    static let custom = 0
+}
+
 /// Service protocol, which importing procedure use, common API.
 protocol SettingsImportBaseApiService {
     /// User rules id.
@@ -44,9 +50,9 @@ protocol SettingsImportBlockingFilterApiService {
     /// - Returns: Returns true on success.
     func importFilter(_ dto: FilterDTO) async -> Bool
 
-    /// Disable all filters which has group Id not in enabledGroups, except custom.
-    /// - Parameter enabledGroups: All enabled groups.
-    func disableGroupSpecificFilters(notIn enabledGroups: Set<Int>) async
+    /// Moves every known group to the state `enabledGroups` reports, switching it on or off.
+    /// - Parameter enabledGroups: All enabled groups, in the legacy settings numbering.
+    func syncGroupState(with enabledGroups: Set<Int>) async
 }
 
 protocol SettingsImportApiService:

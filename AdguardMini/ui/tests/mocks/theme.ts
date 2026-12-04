@@ -16,8 +16,17 @@
 type ThemeStub = {
     typo: Record<string, string | undefined>;
     layout: { content: string };
-    button: { greenSubmit: string; redSubmit: string; underline: string; grayIcon: string };
-    color: { linkGreen: string };
+    button: {
+        greenSubmit: string;
+        redSubmit: string;
+        underline: string;
+        grayIcon: string;
+        greenIcon: string;
+        redIcon: string;
+        redText: string;
+        orangeText: string;
+    };
+    color: { linkGreen: string; orange: string; adgGreen: string };
 };
 
 declare global {
@@ -29,8 +38,17 @@ declare global {
 const theme: ThemeStub = {
     typo: {},
     layout: { content: 'content' },
-    button: { greenSubmit: 'greenSubmit', redSubmit: 'redSubmit', underline: 'underline', grayIcon: 'grayIcon' },
-    color: { linkGreen: 'linkGreen' },
+    button: {
+        greenSubmit: 'greenSubmit',
+        redSubmit: 'redSubmit',
+        underline: 'underline',
+        grayIcon: 'grayIcon',
+        greenIcon: 'greenIcon',
+        redIcon: 'redIcon',
+        redText: 'redText',
+        orangeText: 'orangeText',
+    },
+    color: { linkGreen: 'linkGreen', orange: 'orange', adgGreen: 'adgGreen' },
 };
 
 globalThis.tx = theme;

@@ -28,12 +28,34 @@ final class FiltersServiceImpl: FiltersService.ServiceType, @unchecked Sendable 
     }
 
     func updateFilters(_ message: FiltersUpdate, _ promise: sending @escaping (OptionalError) -> Void) {
-        LogInfo("DIAG: updateFilters START count=\(message.ids.count) enabled=\(message.isEnabled)")
-        Task {
-            LogInfo("DIAG: updateFilters before setFilters")
+        self.applyFilterUpdate(promise) {
             await self.filtersSupervisor.setFilters(message.ids.map(Int.init), enabled: message.isEnabled)
-            LogInfo("DIAG: updateFilters after setFilters -> resolve")
-            promise(OptionalError(hasError: false))
+        }
+    }
+
+    func updateFiltersGroup(_ message: FilterGroupUpdate, _ promise: sending @escaping (OptionalError) -> Void) {
+        self.applyFilterUpdate(promise) {
+            try await self.filtersSupervisor.setFilterGroup(Int(message.groupID), enabled: message.isEnabled)
+        }
+    }
+
+    /// Runs one filter state RPC and resolves the caller's promise with its outcome.
+    /// - Parameters:
+    ///   - promise: Reply of the bridge request.
+    ///   - update: RPC to run; a thrown error is reported to the UI.
+    private func applyFilterUpdate(
+        _ promise: sending @escaping (OptionalError) -> Void,
+        _ update: @escaping @Sendable () async throws -> Void
+    ) {
+        Task {
+            do {
+                try await update()
+                promise(OptionalError(hasError: false))
+            } catch {
+                let message = "Failed to apply filter state: \(error)"
+                LogError(message)
+                promise(OptionalError(hasError: true, message: message))
+            }
         }
     }
 
@@ -56,17 +78,9 @@ final class FiltersServiceImpl: FiltersService.ServiceType, @unchecked Sendable 
             promise(
                 Filters(
                     filters: basicFilters,
-                    customFilters: customFilters,
-                    languageSpecific: self.filtersSupervisor.languageSpecific
+                    customFilters: customFilters
                 )
             )
-        }
-    }
-
-    func updateLanguageSpecific(_ message: BoolValue, _ promise: sending @escaping (EmptyValue) -> Void) {
-        Task {
-            await self.filtersSupervisor.switchLanguageSpecific(message.value)
-            promise(EmptyValue())
         }
     }
 
@@ -191,13 +205,11 @@ final class FiltersServiceImpl: FiltersService.ServiceType, @unchecked Sendable 
                                        _ promise: sending @escaping (FiltersGroupedByExtensions) -> Void) {
         Task {
             var filters = await self.filtersSupervisor.getActiveRulesInfo()
-            // Safari extension do not use language specific filters when languageSpecific option is disabled by user
-            // So exclude language specific filters
-            if !self.filtersSupervisor.languageSpecific {
-                filters = filters.filter { filter in
-                    filter.groupId != FiltersDefinedGroup.languageSpecific.id
-                }
-            }
+            let groupState = FilterGroupState(disabledGroupIds: self.filtersSupervisor.disabledGroupIds)
+            filters = groupState.active(
+                filters,
+                userRulesId: self.filtersSupervisor.filtersSpecialIds.userRulesId
+            )
             let res = self.groupFilters(filters: filters)
 
             var data = FiltersGroupedByExtensions()

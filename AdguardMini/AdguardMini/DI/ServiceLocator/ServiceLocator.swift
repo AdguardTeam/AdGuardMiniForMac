@@ -168,8 +168,12 @@ final class ServiceLocator {
         storage: MailRulesetStorageAdapter(storage: SharedDIContainer.shared.filtersStorage)
     )
 
+    // `userSettingsService` depends on the mail updater, so read the manager.
     private lazy var mailRuleProvider: MailRuleProvider = MailRuleProviderImpl(
-        filterListManager: FLMMailRulesSource(self.filterListManager)
+        filterListManager: FLMMailRulesSource(
+            MailFilterList(self.filterListManager),
+            userSettings: self.userSettingsManager
+        )
     )
 
     private lazy var mailPremiumStatusProvider: MailPremiumStatusProvider = MailPremiumStatusProviderImpl(

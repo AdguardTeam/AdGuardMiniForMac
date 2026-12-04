@@ -53,7 +53,10 @@ extension ExchangeSettingsModel {
 
         var autoFiltersUpdate: Bool?
         var realTimeFiltersUpdate: Bool?
+        /// Read from archives created before group 7 moved into `disabledGroupIds`; never exported.
         var languageSpecific: Bool?
+        /// Groups the user switched off.
+        var disabledGroupIds: [Int]?
     }
 }
 
@@ -78,9 +81,12 @@ extension ExchangeSettingsModel.Preferences {
     }
 
     func entity(progress: Progress?) throws -> [String: Any] {
+        var preferences = self
+        // Old archives carry the language flag; it is migrated on import and never exported.
+        preferences.languageSpecific = nil
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
-        let data = try encoder.encode(self)
+        let data = try encoder.encode(preferences)
 
         if progress?.isCancelled ?? false {
             throw ExchangeSettingsModelError.canceled

@@ -3,10 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { observer } from 'mobx-react-lite';
+import { useId } from 'preact/hooks';
 
-import { useSettingsStore } from 'SettingsLib/hooks';
+import { useNotificationSomethingWentWrongText, useSettingsStore } from 'SettingsLib/hooks';
+import { Switch } from 'UILib';
 
-import { SettingsItemLink } from '../../../SettingsItem';
+import { SettingsItem } from '../../../SettingsItem';
 
 import s from './FilterGroup.module.pcss';
 
@@ -24,14 +26,16 @@ function FilterGroupComponent({
     groupId,
     onClick,
 }: FilterGroupProps) {
+    const { filters } = useSettingsStore();
+    const notifyError = useNotificationSomethingWentWrongText();
+    const descriptionId = useId();
+
     const {
-        filters: {
-            filtersByGroups,
-            enabledFilters,
-            filters: { customFilters },
-            filtersIndex: { groups, customGroupId },
-        },
-    } = useSettingsStore();
+        filtersByGroups,
+        enabledFilters,
+        filters: { customFilters },
+        filtersIndex: { groups, customGroupId },
+    } = filters;
 
     const groupIconMap: Record<number, IconType> = {
         1: 'ads',
@@ -67,14 +71,34 @@ function FilterGroupComponent({
         }, 0);
     }
 
+    const title = isCustomGroup ? translate('filters.custom.filters') : group?.groupName ?? '';
+
+    const onGroupUpdate = async (value: boolean) => {
+        const error = await filters.switchFiltersGroup(groupId, value);
+        if (error) {
+            notifyError();
+        }
+    };
+
     return (
-        <SettingsItemLink
+        <SettingsItem
+            childrenClassName={s.FilterGroup_switch}
             className={s.FilterGroup}
             description={translate('filters.enabled', { enabled, total })}
+            descriptionId={descriptionId}
             icon={groupIconMap[groupId]}
-            title={isCustomGroup ? translate('filters.custom.filters') : group?.groupName}
-            onClick={onClick}
-        />
+            title={title}
+            onContainerClick={onClick}
+            onTitleClick={onClick}
+        >
+            <Switch
+                ariaDescribedby={descriptionId}
+                ariaLabel={title}
+                checked={filters.isGroupEnabled(groupId)}
+                id={`filter_group_${groupId}`}
+                onChange={onGroupUpdate}
+            />
+        </SettingsItem>
     );
 }
 

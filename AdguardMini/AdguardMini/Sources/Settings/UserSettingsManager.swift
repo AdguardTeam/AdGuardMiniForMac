@@ -11,7 +11,7 @@ import Foundation
 
 // MARK: - UserSettingsManager protocol
 
-protocol UserSettingsManager: UserSettingsProtocol, MailProtectionStatusProvider {
+protocol UserSettingsManager: UserSettingsProtocol, MailProtectionStatusProvider, DisabledFilterGroupsProviding {
     var quitReaction: QuitReaction { get set }
     var theme: Theme { get set }
     var currentUpdateChannel: String { get set }

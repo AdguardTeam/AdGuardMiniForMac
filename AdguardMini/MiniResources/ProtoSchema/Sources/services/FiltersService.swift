@@ -39,6 +39,10 @@ public protocol FiltersServiceProtocol
 	func updateFilters (
 						_ message: FiltersUpdate,
 						_ promise: sending @escaping (OptionalError) -> Void) -> Void
+	/// Switch a whole filter group on or off
+	func updateFiltersGroup (
+						_ message: FilterGroupUpdate,
+						_ promise: sending @escaping (OptionalError) -> Void) -> Void
 	/// Get filters index
 	func getFiltersIndex (
 						_ message: EmptyValue,
@@ -56,10 +60,6 @@ public protocol FiltersServiceProtocol
 	func getFiltersGroupedByExtensions (
 						_ message: EmptyValue,
 						_ promise: sending @escaping (FiltersGroupedByExtensions) -> Void) -> Void
-	/// Update language specific
-	func updateLanguageSpecific (
-						_ message: BoolValue,
-						_ promise: sending @escaping (EmptyValue) -> Void) -> Void
 }
 
 // MARK: Protobuf Bridge definition
@@ -164,6 +164,21 @@ open class FiltersService: WebViewBridge
 				BridgeLog.error("FiltersService.UpdateFilters: failed to deserialize request: \(error)")
 				promise(Data())
 			}
+		case "UpdateFiltersGroup":
+			do {
+				let input = try FilterGroupUpdate(serializedBytes: bytes)
+				cast.updateFiltersGroup(input) { result in
+					do {
+						promise(try result.serializedData())
+					} catch {
+						BridgeLog.error("FiltersService.UpdateFiltersGroup: failed to serialize reply: \(error)")
+						promise(Data())
+					}
+				}
+			} catch {
+				BridgeLog.error("FiltersService.UpdateFiltersGroup: failed to deserialize request: \(error)")
+				promise(Data())
+			}
 		case "GetFiltersIndex":
 			do {
 				let input = try EmptyValue(serializedBytes: bytes)
@@ -222,21 +237,6 @@ open class FiltersService: WebViewBridge
 				}
 			} catch {
 				BridgeLog.error("FiltersService.GetFiltersGroupedByExtensions: failed to deserialize request: \(error)")
-				promise(Data())
-			}
-		case "UpdateLanguageSpecific":
-			do {
-				let input = try BoolValue(serializedBytes: bytes)
-				cast.updateLanguageSpecific(input) { result in
-					do {
-						promise(try result.serializedData())
-					} catch {
-						BridgeLog.error("FiltersService.UpdateLanguageSpecific: failed to serialize reply: \(error)")
-						promise(Data())
-					}
-				}
-			} catch {
-				BridgeLog.error("FiltersService.UpdateLanguageSpecific: failed to deserialize request: \(error)")
 				promise(Data())
 			}
 		default:

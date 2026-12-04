@@ -9,8 +9,8 @@ import {
     DeleteCustomFiltersRequest,
     GetFiltersGroupedByExtensionsRequest,
     UpdateCustomFilterRequest,
+    UpdateFiltersGroupRequest,
     UpdateFiltersRequest,
-    UpdateLanguageSpecificRequest,
 } from 'Apis/requests/FiltersService';
 import {
     FiltersGroupedByExtensions,
@@ -52,11 +52,6 @@ export class Filters extends FiltersData {
     public filtersIdsWithConsent: number[] = [];
 
     /**
-     * Whether language-specific filters are enabled.
-     */
-    public languageSpecific: boolean = false;
-
-    /**
      * Custom filters subscribe URL, stored on the store for the
      * Settings-side Filters route.
      */
@@ -78,6 +73,7 @@ export class Filters extends FiltersData {
             setIndex: override,
             updateLocalEnabledFilters: action,
             switchFiltersState: action,
+            switchFiltersGroup: action,
             updateCustomFilter: action,
             prepareCustomFiltersForDeletion: action,
             addCustomFilter: action,
@@ -87,11 +83,11 @@ export class Filters extends FiltersData {
             filtersByGroups: observable,
             filtersGroupedByExtension: observable,
             filtersIdsWithConsent: observable,
-            languageSpecific: observable,
             customFiltersSubscribeURL: observable,
             setFiltersGroupedByExtension: action,
-            updateLanguageSpecific: action,
+            ensureGroupEnabled: action,
             setCustomFiltersSubscribeURL: action,
+            setDisabledGroupIds: action,
         });
     }
 
@@ -127,7 +123,7 @@ export class Filters extends FiltersData {
      * {@inheritDoc FiltersData.setFilters}
      *
      * Overrides to additionally filter out custom filters marked for
-     * deletion and store `languageSpecific`.
+     * deletion.
      */
     public setFilters(filtersEnt: FiltersEnt) {
         const filtersIdsMarkedForDeletion = [...this.filtersMarkedForDeletion.keys()];
@@ -136,7 +132,6 @@ export class Filters extends FiltersData {
             .filter(({ id }) => !filtersIdsMarkedForDeletion.includes(id));
 
         super.setFilters(filtersEnt);
-        this.languageSpecific = filtersEnt.languageSpecific;
     }
 
     /**
@@ -208,6 +203,53 @@ export class Filters extends FiltersData {
             this.setEnabledFilters(prevState);
             return hasError;
         }
+    }
+
+    /**
+     * Switches a whole filter group on or off, optimistically updating local
+     * state and rolling it back on error. The filters selected inside the
+     * group are kept.
+     * @param groupId Filter group ID.
+     * @param isEnabled Whether the group should be applied.
+     */
+    public async switchFiltersGroup(groupId: number, isEnabled: boolean) {
+        // A default FiltersIndex reports every group as 0: not a real id yet.
+        if (!this.filtersIndexLoaded) {
+            return;
+        }
+
+        const prevState = this.disabledGroupIds;
+        this.setDisabledGroupIds(isEnabled
+            ? prevState.filter((id) => id !== groupId)
+            : [...prevState, groupId]);
+
+        const error = await window.API.Execute(new UpdateFiltersGroupRequest({ groupId, isEnabled }));
+
+        if (error.hasError) {
+            this.setDisabledGroupIds(prevState);
+            return error;
+        }
+    }
+
+    /**
+     * Switches the group on when it is off, so enabling filters inside it
+     * actually applies them.
+     * @param groupId Filter group ID.
+     * @returns The request error, if the group switch failed.
+     */
+    public async ensureGroupEnabled(groupId: number) {
+        if (this.isGroupEnabled(groupId)) {
+            return;
+        }
+        return this.switchFiltersGroup(groupId, true);
+    }
+
+    /**
+     * Setter for disabled group IDs.
+     * @param ids Group IDs the user switched off.
+     */
+    public setDisabledGroupIds(ids: number[]) {
+        this.disabledGroupIds = ids;
     }
 
     /**
@@ -321,15 +363,6 @@ export class Filters extends FiltersData {
      */
     public setFiltersGroupedByExtension(data: FiltersGroupedByExtensions) {
         this.filtersGroupedByExtension = data;
-    }
-
-    /**
-     * Update language-specific filter value.
-     * @param value Whether language-specific filters should be enabled.
-     */
-    public updateLanguageSpecific(value: boolean) {
-        window.API.Execute(new UpdateLanguageSpecificRequest({ value }));
-        this.languageSpecific = value;
     }
 
     /**

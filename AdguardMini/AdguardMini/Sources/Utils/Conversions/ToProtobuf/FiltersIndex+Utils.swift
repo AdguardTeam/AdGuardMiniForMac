@@ -60,7 +60,8 @@ extension FiltersIndex {
                 other: Int32(self.definedGroups.other),
                 languageSpecific: Int32(self.definedGroups.languageSpecific)
             ),
-            customGroupId: Int32(self.customGroupId)
+            customGroupId: Int32(self.customGroupId),
+            disabledGroupIds: self.disabledGroupIds.map(Int32.init)
         )
     }
 }

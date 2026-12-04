@@ -65,7 +65,8 @@ extension FiltersIndex {
          recommendedFiltersIdsByGroupDict: [Int32: FiltersIds] = [:],
          otherFiltersIdsByGroupDict: [Int32: FiltersIds] = [:],
          definedGroups: FiltersDefinedGroups,
-         customGroupId: Int32
+         customGroupId: Int32,
+         disabledGroupIds: [Int32] = []
     ) {
         self.init()
         self.unblockSearchAdsFilterID = unblockSearchAdsFilterID
@@ -81,5 +82,6 @@ extension FiltersIndex {
         self.otherFiltersIdsByGroupDict = otherFiltersIdsByGroupDict
         self.definedGroups = definedGroups
         self.customGroupID = customGroupId
+        self.disabledGroupIds = disabledGroupIds
     }
 }

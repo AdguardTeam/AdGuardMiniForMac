@@ -76,6 +76,12 @@ export class FiltersData {
     public filters = new FiltersEnt();
 
     /**
+     * Group IDs the user switched off. Their filters keep their selection
+     * but are not applied to filtering.
+     */
+    public disabledGroupIds: number[] = [];
+
+    /**
      * Whether the data the Safari Protection health check derives its filter
      * warnings from has been loaded.
      */
@@ -95,7 +101,9 @@ export class FiltersData {
             filtersIndex: observable,
             recommendedFiltersByGroups: observable,
             filters: observable,
+            disabledGroupIds: observable,
             isLoaded: computed,
+            isGroupEnabled: false,
             getFilters: action,
             getEnabledFilters: action,
             getFiltersIndex: action,
@@ -104,6 +112,15 @@ export class FiltersData {
             setFilters: action,
             setIndex: action,
         });
+    }
+
+    /**
+     * Whether the group is switched on. A switched-off group keeps the
+     * selection of its filters but does not apply them.
+     * @param groupId Filter group ID.
+     */
+    public isGroupEnabled(groupId: number): boolean {
+        return !this.disabledGroupIds.includes(groupId);
     }
 
     /**
@@ -167,6 +184,7 @@ export class FiltersData {
      */
     public setIndex(data: FiltersIndex) {
         this.filtersIndex = data;
+        this.disabledGroupIds = data.disabledGroupIds;
         const recommendedFiltersByGroup: typeof this.recommendedFiltersByGroups = {};
         data.recommendedFiltersIdsByGroupDict.forEach((filters, groupId) => {
             recommendedFiltersByGroup[groupId] = filters.ids;

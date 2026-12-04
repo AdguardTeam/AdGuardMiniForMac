@@ -34,8 +34,6 @@ public struct Filters: Sendable {
 
   public var customFilters: [Filter] = []
 
-  public var languageSpecific: Bool = false
-
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -64,6 +62,22 @@ public struct FiltersUpdate: Sendable {
   // methods supported on all messages.
 
   public var ids: [Int32] = []
+
+  public var isEnabled: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Switch of a whole filter group: its filters keep their selection but are
+/// not applied until the group is switched back on.
+public struct FilterGroupUpdate: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var groupID: Int32 = 0
 
   public var isEnabled: Bool = false
 
@@ -289,6 +303,13 @@ public struct FiltersIndex: @unchecked Sendable {
     set {_uniqueStorage()._customGroupID = newValue}
   }
 
+  /// Groups switched off by the user; filters inside them keep their
+  /// selection but are not applied until the group is switched back on.
+  public var disabledGroupIds: [Int32] {
+    get {return _storage._disabledGroupIds}
+    set {_uniqueStorage()._disabledGroupIds = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -377,7 +398,7 @@ public struct FilterUpdateStatus: Sendable {
 
 extension Filters: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = "Filters"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}filters\0\u{1}customFilters\0\u{1}languageSpecific\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}filters\0\u{1}customFilters\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -387,7 +408,6 @@ extension Filters: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBa
       switch fieldNumber {
       case 1: try { try decoder.decodeRepeatedMessageField(value: &self.filters) }()
       case 2: try { try decoder.decodeRepeatedMessageField(value: &self.customFilters) }()
-      case 3: try { try decoder.decodeSingularBoolField(value: &self.languageSpecific) }()
       default: break
       }
     }
@@ -400,16 +420,12 @@ extension Filters: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBa
     if !self.customFilters.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.customFilters, fieldNumber: 2)
     }
-    if self.languageSpecific != false {
-      try visitor.visitSingularBoolField(value: self.languageSpecific, fieldNumber: 3)
-    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Filters, rhs: Filters) -> Bool {
     if lhs.filters != rhs.filters {return false}
     if lhs.customFilters != rhs.customFilters {return false}
-    if lhs.languageSpecific != rhs.languageSpecific {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -484,6 +500,41 @@ extension FiltersUpdate: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementa
 
   public static func ==(lhs: FiltersUpdate, rhs: FiltersUpdate) -> Bool {
     if lhs.ids != rhs.ids {return false}
+    if lhs.isEnabled != rhs.isEnabled {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension FilterGroupUpdate: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = "FilterGroupUpdate"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}groupId\0\u{1}isEnabled\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self.groupID) }()
+      case 2: try { try decoder.decodeSingularBoolField(value: &self.isEnabled) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.groupID != 0 {
+      try visitor.visitSingularInt32Field(value: self.groupID, fieldNumber: 1)
+    }
+    if self.isEnabled != false {
+      try visitor.visitSingularBoolField(value: self.isEnabled, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: FilterGroupUpdate, rhs: FilterGroupUpdate) -> Bool {
+    if lhs.groupID != rhs.groupID {return false}
     if lhs.isEnabled != rhs.isEnabled {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
@@ -824,7 +875,7 @@ extension FiltersIds: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementatio
 
 extension FiltersIndex: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = "FiltersIndex"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}unblockSearchAdsFilterId\0\u{1}mailTrackingProtectionId\0\u{1}cookieNoticeFilterId\0\u{1}popUpsFilterId\0\u{1}widgetsFilterId\0\u{1}otherAnnoyanceFilterId\0\u{1}mobileBannersFilter\0\u{1}definedGroups\0\u{1}groups\0\u{1}filtersByGroups\0\u{1}recommendedFiltersIdsByGroupDict\0\u{1}otherFiltersIdsByGroupDict\0\u{1}customGroupId\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}unblockSearchAdsFilterId\0\u{1}mailTrackingProtectionId\0\u{1}cookieNoticeFilterId\0\u{1}popUpsFilterId\0\u{1}widgetsFilterId\0\u{1}otherAnnoyanceFilterId\0\u{1}mobileBannersFilter\0\u{1}definedGroups\0\u{1}groups\0\u{1}filtersByGroups\0\u{1}recommendedFiltersIdsByGroupDict\0\u{1}otherFiltersIdsByGroupDict\0\u{1}customGroupId\0\u{1}disabledGroupIds\0")
 
   fileprivate class _StorageClass {
     var _unblockSearchAdsFilterID: Int32 = 0
@@ -840,6 +891,7 @@ extension FiltersIndex: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementat
     var _recommendedFiltersIdsByGroupDict: Dictionary<Int32,FiltersIds> = [:]
     var _otherFiltersIdsByGroupDict: Dictionary<Int32,FiltersIds> = [:]
     var _customGroupID: Int32 = 0
+    var _disabledGroupIds: [Int32] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -863,6 +915,7 @@ extension FiltersIndex: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementat
       _recommendedFiltersIdsByGroupDict = source._recommendedFiltersIdsByGroupDict
       _otherFiltersIdsByGroupDict = source._otherFiltersIdsByGroupDict
       _customGroupID = source._customGroupID
+      _disabledGroupIds = source._disabledGroupIds
     }
   }
 
@@ -894,6 +947,7 @@ extension FiltersIndex: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementat
         case 11: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMessageMap<SwiftProtobuf.ProtobufInt32,FiltersIds>.self, value: &_storage._recommendedFiltersIdsByGroupDict) }()
         case 12: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMessageMap<SwiftProtobuf.ProtobufInt32,FiltersIds>.self, value: &_storage._otherFiltersIdsByGroupDict) }()
         case 13: try { try decoder.decodeSingularInt32Field(value: &_storage._customGroupID) }()
+        case 14: try { try decoder.decodeRepeatedInt32Field(value: &_storage._disabledGroupIds) }()
         default: break
         }
       }
@@ -945,6 +999,9 @@ extension FiltersIndex: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementat
       if _storage._customGroupID != 0 {
         try visitor.visitSingularInt32Field(value: _storage._customGroupID, fieldNumber: 13)
       }
+      if !_storage._disabledGroupIds.isEmpty {
+        try visitor.visitPackedInt32Field(value: _storage._disabledGroupIds, fieldNumber: 14)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -967,6 +1024,7 @@ extension FiltersIndex: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementat
         if _storage._recommendedFiltersIdsByGroupDict != rhs_storage._recommendedFiltersIdsByGroupDict {return false}
         if _storage._otherFiltersIdsByGroupDict != rhs_storage._otherFiltersIdsByGroupDict {return false}
         if _storage._customGroupID != rhs_storage._customGroupID {return false}
+        if _storage._disabledGroupIds != rhs_storage._disabledGroupIds {return false}
         return true
       }
       if !storagesAreEqual {return false}

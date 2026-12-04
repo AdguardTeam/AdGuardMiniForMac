@@ -50,8 +50,9 @@ protocol HealthCheckAttentionProvider {
 /// - P3: Extensions in error state (unknown, converterError, safariError)
 /// - P4: Rules limit exceeded in any extension
 /// - P5: No filter updates for more than 7 days (dismissible)
-/// - P6: Ad blocking group — not all recommended filters enabled (dismissible)
-/// - P7: All annoyance filters disabled (dismissible)
+/// - P6: Ad blocking group is off or its recommended filters are not all enabled (dismissible)
+/// - P7: Annoyances or social-widgets group is off, or all annoyance filters
+///   are disabled (dismissible)
 final class HealthCheckAttentionProviderImpl: HealthCheckAttentionProvider {
     private let safariExtensionStatusManager: SafariExtensionStatusManager
     private let safariExtensionStateService: SafariExtensionStateService
@@ -134,12 +135,21 @@ private extension HealthCheckAttentionProviderImpl {
 
         let index = await self.filtersSupervisor.getFiltersIndex()
         let enabledIds = Set(await self.filtersSupervisor.getEnabledFilterIds())
+        let groupState = FilterGroupState(disabledGroupIds: index.disabledGroupIds)
 
-        if needsP6, !self.isAdBlockingEnabled(index: index, enabledIds: enabledIds) {
-            return true
+        if needsP6 {
+            // A switched-off group blocks nothing, whatever its filters' selection is.
+            let isAdBlockingGroupOff = !groupState.isGroupEnabled(index.definedGroups.adBlocking)
+            if isAdBlockingGroupOff || !self.isAdBlockingEnabled(index: index, enabledIds: enabledIds) {
+                return true
+            }
         }
-        if needsP7, self.isAllAnnoyanceBlockingDisabled(index: index, enabledIds: enabledIds) {
-            return true
+        if needsP7 {
+            let isAnnoyanceGroupOff = !groupState.isGroupEnabled(index.definedGroups.annoyances)
+                || !groupState.isGroupEnabled(index.definedGroups.socialWidgets)
+            if isAnnoyanceGroupOff || self.isAllAnnoyanceBlockingDisabled(index: index, enabledIds: enabledIds) {
+                return true
+            }
         }
         return false
     }

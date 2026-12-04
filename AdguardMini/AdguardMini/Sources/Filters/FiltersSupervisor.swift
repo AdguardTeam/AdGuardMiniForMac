@@ -23,6 +23,7 @@ private enum Constants {
 enum FiltersSupervisorError: Error {
     case cantInstallFilter
     case cantRemoveCustomFilter
+    case unsupportedFilterGroup(Int)
 }
 
 // MARK: - FLM API
@@ -57,8 +58,6 @@ enum FlmApi {
         ) async throws
         func installCustomFilter(_ filter: CustomFilterDTO) async -> Int
         func fetchFilterMetadata(from url: String) async -> FilterMetadata?
-
-        func switchLanguageSpecific(_ state: Bool) async
     }
 
     // MARK: - UserRules
@@ -101,11 +100,16 @@ enum FlmApi {
 
 /// `Sendable` because the implementation holds only immutable collaborators
 /// and its restart state is touched through the service lifecycle.
-protocol FiltersSupervisor: RestartableService, FlmApi.All, Sendable {
+protocol FiltersSupervisor: RestartableService, FlmApi.All, Sendable, DisabledFilterGroupsProviding {
     var filtersSpecialIds: FLMConstants { get }
-    var languageSpecific: Bool { get }
 
     func getFiltersIndex() async -> FiltersIndex
+
+    /// Switches a whole group on or off, keeping the selection of its filters.
+    /// - Throws: `FiltersSupervisorError.unsupportedFilterGroup` when the group
+    ///   is unknown.
+    func setFilterGroup(_ groupId: Int, enabled: Bool) async throws
+
     func removeFilters() async
 
     func reset() async
@@ -123,6 +127,7 @@ final class FiltersSupervisorImpl: RestartableServiceBase, @unchecked Sendable {
     private let filtersManager: FLMProtocol
     private let userSettingsService: UserSettingsService
     private let eventBus: EventBus
+    private let disabledGroupsStorage: DisabledFilterGroupsStorage
 
     /// Lock that serializes all access to `isFiltersUpdateInProgress`.
     private let lock = UnfairLock()
@@ -149,6 +154,7 @@ final class FiltersSupervisorImpl: RestartableServiceBase, @unchecked Sendable {
         self.userSettingsService = userSettingsService
         self.eventBus = eventBus
         self.mailFiltersUpdater = mailFiltersUpdater
+        self.disabledGroupsStorage = DisabledFilterGroupsStorage(userSettingsService)
 
         self.filtersSpecialIds = filtersManager.constants
 
@@ -296,8 +302,8 @@ final class FiltersSupervisorImpl: RestartableServiceBase, @unchecked Sendable {
 }
 
 extension FiltersSupervisorImpl: FiltersSupervisor {
-    var languageSpecific: Bool {
-        self.userSettingsService.languageSpecific
+    var disabledGroupIds: [Int] {
+        self.disabledGroupsStorage.disabledGroupIds
     }
 
     func getFiltersIndex() async -> FiltersIndex {
@@ -315,9 +321,40 @@ extension FiltersSupervisorImpl: FiltersSupervisor {
                 filters: filters,
                 tags: tags,
                 groups: defaultGroups,
-                customGroupId: customGroupId
+                customGroupId: customGroupId,
+                disabledGroupIds: self.disabledGroupsStorage.disabledGroupIds
             )
         }
+    }
+
+    /// Ids of the groups that exist in the current catalog, custom group included.
+    private func knownGroupIds(groups: [FilterGroup]) -> Set<Int> {
+        var ids = Set(groups.map(\.id))
+        ids.insert(self.filtersSpecialIds.customGroupId)
+        return ids
+    }
+
+    // `@concurrent` so the FLM dispatch stays off the caller's actor.
+    @concurrent
+    func setFilterGroup(_ groupId: Int, enabled: Bool) async throws {
+        try await self.flmCall("setFilterGroup(\(groupId), enabled: \(enabled))") {
+            guard self.knownGroupIds(groups: self.filtersManager.getGroups()).contains(groupId) else {
+                LogWarn("\(LogTag.flm) setFilterGroup: unknown group \(groupId)")
+                throw FiltersSupervisorError.unsupportedFilterGroup(groupId)
+            }
+
+            self.disabledGroupsStorage.set(groupId, enabled: enabled)
+
+            // The mail filter's own group also has to regenerate the Mail ruleset.
+            let isMailFilterInGroup = self.filtersManager
+                .getFilter(AdGuardAdditionalFilterId.mailTrackingProtection)?
+                .groupId == groupId
+            self.updateContentBlockersOnSuccess(true, affectsMail: isMailFilterInGroup)
+        }
+
+        // Platform-owned state: push the new index so an open page shows it.
+        let index = await self.getFiltersIndex()
+        self.eventBus.post(event: .filtersMetadataUpdated, userInfo: index)
     }
 
     func removeFilters() async {
@@ -428,13 +465,6 @@ extension FiltersSupervisorImpl: FlmApi.Interact {
     func fetchFilterMetadata(from url: String) async -> FilterMetadata? {
         await self.flmCall {
             self.filtersManager.fetchFilterMetadata(from: url)
-        }
-    }
-
-    func switchLanguageSpecific(_ state: Bool) async {
-        await self.flmCall("switchLanguageSpecific(\(state))") {
-            self.userSettingsService.languageSpecific = state
-            self.updateContentBlockersOnSuccess()
         }
     }
 }

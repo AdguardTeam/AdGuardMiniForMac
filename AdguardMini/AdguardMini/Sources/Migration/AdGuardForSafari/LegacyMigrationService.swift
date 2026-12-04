@@ -73,6 +73,11 @@ extension Legacy {
         private let appMetadata: AppMetadata
         private let mapper: LegacyMapper
 
+        /// Group switch state the legacy settings carried, applied after the filter transaction commits.
+        private struct DisabledGroupsMigration {
+            let disabledGroupIds: [Int]
+        }
+
         init(
             ruleBuilder: AllowBlockListRuleBuilder,
             appSettings: UserSettingsService,
@@ -237,45 +242,49 @@ extension Legacy {
             await self.filtersSupervisor.setFilters([userRulesId], enabled: enabled)
         }
 
-        private func disableGroupSpecificFiltersIfNeedIt(config: Configuration) async {
-            let enabledFilters = await self.filtersSupervisor.getEnabledFilters()
-            guard let groupsState = config.groupsState else { return }
+        private func collectDisabledGroupsState(config: Configuration) -> DisabledGroupsMigration? {
+            guard let groupsState = config.groupsState else { return nil }
 
-            let langSpecificGroupId = FiltersDefinedGroup.languageSpecific.id
-            var disabledGroups: Set<Int> = Set(groupsState.compactMap {
-                groupId, isEnabled in
+            let disabledGroups = groupsState.compactMap { groupId, isEnabled in
                 isEnabled ? nil : groupId
-            })
-
-            // We have a separate setting for the language-specific group.
-            if disabledGroups.contains(langSpecificGroupId) {
-                disabledGroups.remove(langSpecificGroupId)
-                self.appSettings.languageSpecific = false
-            } else {
-                self.appSettings.languageSpecific = true
             }
 
             guard !disabledGroups.isEmpty else {
-                self.logDebug("No disabled groups to disable group specific filters")
-                return
+                self.logDebug("No disabled groups to migrate")
+                return DisabledGroupsMigration(disabledGroupIds: [])
             }
 
-            let filtersForDisable = enabledFilters.compactMap {
-                disabledGroups.contains($0.groupId) ? $0.filterId : nil
-            }
-
-            await self.filtersSupervisor.setFilters(filtersForDisable, enabled: false)
+            return DisabledGroupsMigration(disabledGroupIds: disabledGroups.sorted())
         }
 
-        private func migrateFilters(config: Configuration) async {
+        private func migrateFilters(config: Configuration) async -> DisabledGroupsMigration? {
             await self.filtersSupervisor.removeFilters()
             // Step 1: Migrate filters
             await self.migrateIndexFilters(config: config)
             await self.migrateCustomFilters(config: config)
             await self.migrateUserRules(config: config)
 
-            // Step 2: Disable group specific filters if need it
-            await self.disableGroupSpecificFiltersIfNeedIt(config: config)
+            // Step 2: Collect the group switch state to apply once the filters are committed
+            return self.collectDisabledGroupsState(config: config)
+        }
+
+        /// Applies the group switch state after the filter transaction is committed, so a rollback cannot leave it behind.
+        private func applyGroupState(_ state: DisabledGroupsMigration?) async {
+            guard let state else { return }
+
+            let legacyCustomGroupId = LegacyFilterGroupId.custom
+            let runtimeCustomGroupId = self.filtersSupervisor.filtersSpecialIds.customGroupId
+            let groupIds = state.disabledGroupIds.map {
+                $0 == legacyCustomGroupId ? runtimeCustomGroupId : $0
+            }
+
+            for groupId in groupIds {
+                do {
+                    try await self.filtersSupervisor.setFilterGroup(groupId, enabled: false)
+                } catch {
+                    self.logWarn("Can't move group \(groupId) to the disabled state: \(error)")
+                }
+            }
         }
 
         private func migrateSettings(config: Configuration) async {
@@ -342,11 +351,13 @@ extension Legacy.MigrationServiceImpl: LegacyMigrationService {
             throw LegacyMigrationServiceError.cantWorkWithDb
         }
 
+        var pendingGroupState: DisabledGroupsMigration?
+
         do {
             let data = try Data(contentsOf: fileUrl)
             let config = try JSONDecoder().decode(Legacy.Configuration.self, from: data)
             self.logInfo("Migration from legacy version \(config.appVersion ?? "unknown")")
-            await self.migrateFilters(config: config)
+            pendingGroupState = await self.migrateFilters(config: config)
             await self.migrateSettings(config: config)
         } catch {
             self.logError("Failed to read AgForSafari config file: \(error)")
@@ -356,7 +367,10 @@ extension Legacy.MigrationServiceImpl: LegacyMigrationService {
             throw error
         }
 
-        if !self.filtersSupervisor.commitTransaction() {
+        let didCommit = self.filtersSupervisor.commitTransaction()
+        if didCommit {
+            await self.applyGroupState(pendingGroupState)
+        } else {
             self.logError("Commit FiltersSupervisor transaction failed")
         }
 

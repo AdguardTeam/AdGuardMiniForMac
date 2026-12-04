@@ -36,7 +36,8 @@ function LanguageSpecificComponent() {
     const { notification, filters, router } = useSettingsStore();
 
     const { recommendedFiltersByGroups, filtersIndex, filtersMap } = filters;
-    const recommendedLangsFiltersIds = recommendedFiltersByGroups[filtersIndex.definedGroups.languageSpecific];
+    const definedGroups = filtersIndex.definedGroups || {};
+    const recommendedLangsFiltersIds = recommendedFiltersByGroups[definedGroups.languageSpecific];
 
     let langs: IntermediateLangGroup[] = recommendedLangsFiltersIds.reduce<IntermediateLangGroup[]>((acc, id) => {
         const filter = filtersMap.get(id);
@@ -98,6 +99,19 @@ function LanguageSpecificComponent() {
         setShowDisableModal(false);
     };
 
+    const onToggleLanguageSpecific = async (value: boolean) => {
+        const error = await filters.switchFiltersGroup(definedGroups.languageSpecific, value);
+        if (error) {
+            notification.notify({
+                message: getNotificationSomethingWentWrongText(),
+                notificationContext: NotificationContext.info,
+                type: NotificationsQueueType.warning,
+                iconType: NotificationsQueueIconType.error,
+                closeable: true,
+            });
+        }
+    };
+
     return (
         <Layout className={s.LanguageSpecific} navigation={{ router, route: RouteName.safari_protection, title: translate('menu.safari.protection') }} type="settingsPage">
             <SettingsTitle
@@ -111,9 +125,9 @@ function LanguageSpecificComponent() {
             <SettingsItemSwitch
                 className={s.LanguageSpecific_mainControl}
                 icon="lang"
-                setValue={(e) => filters.updateLanguageSpecific(e)}
+                setValue={onToggleLanguageSpecific}
                 title={translate('language.specific.title')}
-                value={!!filters.languageSpecific}
+                value={filters.isGroupEnabled(definedGroups.languageSpecific)}
             />
             <Input
                 className={cx(s.LanguageSpecific_search)}
@@ -134,7 +148,7 @@ function LanguageSpecificComponent() {
             {foundItems.map(({ id, ids, title, is_enabled }) => (
                 <SettingsItemSwitch
                     key={id}
-                    muted={!filters.languageSpecific}
+                    muted={!filters.isGroupEnabled(definedGroups.languageSpecific)}
                     setValue={async (e) => filters.switchFiltersState(ids, e)}
                     title={title}
                     value={is_enabled}

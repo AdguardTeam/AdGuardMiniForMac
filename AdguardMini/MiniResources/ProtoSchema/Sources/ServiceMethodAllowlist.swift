@@ -34,7 +34,7 @@ public enum ServiceMethodAllowlist {
         case "ConsentService":
             return ["UpdateAllowTelemetry", "UpdateConsent"]
         case "FiltersService":
-            return ["CheckCustomFilter", "ConfirmAddCustomFilter", "DeleteCustomFilters", "GetEnabledFiltersIds", "GetFiltersGroupedByExtensions", "GetFiltersIndex", "GetFiltersMetadata", "RequestFiltersUpdate", "UpdateCustomFilter", "UpdateFilters", "UpdateLanguageSpecific"]
+            return ["CheckCustomFilter", "ConfirmAddCustomFilter", "DeleteCustomFilters", "GetEnabledFiltersIds", "GetFiltersGroupedByExtensions", "GetFiltersIndex", "GetFiltersMetadata", "RequestFiltersUpdate", "UpdateCustomFilter", "UpdateFilters", "UpdateFiltersGroup"]
         case "InternalService":
             return ["CloseUserRulesWindow", "GetSystemLanguage", "OpenDiagnosticsWindow", "OpenSettingsWindow", "OpenUserRulesWindow", "ShowInFinder", "reportAnIssue"]
         case "OnboardingService":

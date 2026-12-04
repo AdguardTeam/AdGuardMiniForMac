@@ -8,12 +8,20 @@
         margin-bottom: var(--m-s);
     }
 
-    &_button {
-        display: inline;
-        text-decoration: underline;
+    /* Divider between the row's click area and the switch, inset like the content. */
+    &_switch {
+        position: relative;
+        display: flex;
+        align-items: center;
 
-        &:hover {
-            text-decoration: none;
+        &::before {
+            content: "";
+            position: absolute;
+            top: var(--m-s);
+            bottom: var(--m-s);
+            left: 0;
+            width: 1px;
+            background-color: var(--neutral-blend-default);
         }
     }
 }

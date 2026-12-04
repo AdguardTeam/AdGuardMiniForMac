@@ -51,15 +51,15 @@ struct FilterTagWithLang {
     let keyword: String
 }
 
+/// Ids of additional AdGuard filters used outside the group catalog.
 enum AdGuardAdditionalFilterId {
     static let unblockSearchAdsFilterId: Int = 10
 
+    /// Id of AdGuard Mobile Ads filter, which is not applicable on desktop.
+    static let mobileAds: Int = 11
+
     /// Id of AdGuard Mail Tracking Protection filter.
     static let mailTrackingProtection: Int = 25
-}
-
-private enum Constants {
-    static let mobileAdsFilterId = 11
 }
 
 /// IDs of the annoyance filters into which the rudimentary annoyance filter was divided.
@@ -107,6 +107,9 @@ protocol FiltersIndex: Sendable {
     var recommendedFiltersIdsByGroupDict: [Int: [Int]] { get }
     var otherFiltersIdsByGroupDict: [Int: [Int]] { get }
     var customGroupId: Int { get }
+    /// Groups the user switched off. Their filters keep their selection but
+    /// must not be applied until the group is switched back on.
+    var disabledGroupIds: [Int] { get }
 }
 
 // MARK: - Implementation for FiltersIndex
@@ -157,10 +160,20 @@ final class FiltersIndexImpl: FiltersIndex, Sendable {
 
     let customGroupId: Int
 
-    init(filters: [FilterInfo], tags: [FilterTag], groups: [FilterGroup], customGroupId: Int) {
+    /// Groups the user switched off.
+    let disabledGroupIds: [Int]
+
+    init(
+        filters: [FilterInfo],
+        tags: [FilterTag],
+        groups: [FilterGroup],
+        customGroupId: Int,
+        disabledGroupIds: [Int] = []
+    ) {
         let recommendedTag = tags.first { $0.keyword == "recommended" }?.id ?? 0
         self.recommendedTagId = recommendedTag
         self.customGroupId = customGroupId
+        self.disabledGroupIds = disabledGroupIds
 
         var filtersByGroups: [Int: [Int]] = [:]
         var recommendedFiltersIdsByGroupDict: [Int: [Int]] = [:]
@@ -182,7 +195,7 @@ final class FiltersIndexImpl: FiltersIndex, Sendable {
                 filtersByGroups[groupId]?.append(filterId)
                 let hasRecommendedTag = filter.tags.contains { $0.id == recommendedTag }
                 // Mobile Ads filter is not recommended due to it is not applicable for Desktop, ask filters team for details
-                if hasRecommendedTag, filterId != Constants.mobileAdsFilterId {
+                if hasRecommendedTag, filterId != AdGuardAdditionalFilterId.mobileAds {
                     recommendedFiltersIdsByGroupDict[groupId]?.append(filterId)
                 } else {
                     otherFiltersIdsByGroupDict[groupId]?.append(filterId)

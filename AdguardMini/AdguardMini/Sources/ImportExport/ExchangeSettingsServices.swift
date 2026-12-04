@@ -233,14 +233,28 @@ extension ExchangeSettingsServices: SettingsImportBlockingFilterApiService {
         return true
     }
 
-    func disableGroupSpecificFilters(notIn enabledGroups: Set<Int>) async {
-        let enabledFilters = await self.filtersSupervisor.getEnabledFilters()
+    func syncGroupState(with enabledGroups: Set<Int>) async {
+        let groups = await self.filtersSupervisor.getGroups()
+        var knownGroupIds = Set(groups.map(\.id))
+        let customGroupId = self.filtersSupervisor.filtersSpecialIds.customGroupId
+        knownGroupIds.insert(customGroupId)
 
-        let filtersForDisable = enabledFilters.compactMap {
-            enabledGroups.contains($0.groupId) || $0.isCustom ? nil : $0.filterId
+        let disabledGroupIds = Set(self.filtersSupervisor.disabledGroupIds)
+
+        for groupId in knownGroupIds.sorted() {
+            // The legacy settings number the custom group 0, the current catalog keeps its runtime id.
+            let isEnabled = enabledGroups.contains(groupId)
+                || (groupId == customGroupId && enabledGroups.contains(LegacyFilterGroupId.custom))
+            let isCurrentlyEnabled = !disabledGroupIds.contains(groupId)
+            guard isCurrentlyEnabled != isEnabled else {
+                continue
+            }
+            do {
+                try await self.filtersSupervisor.setFilterGroup(groupId, enabled: isEnabled)
+            } catch {
+                LogError("Failed to move filter group \(groupId): \(error)")
+            }
         }
-
-        await self.filtersSupervisor.setFilters(filtersForDisable, enabled: false)
     }
 }
 

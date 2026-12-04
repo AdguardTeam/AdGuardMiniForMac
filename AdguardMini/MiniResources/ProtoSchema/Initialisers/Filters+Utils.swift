@@ -11,10 +11,9 @@ import Foundation
 import BaseProtoSchema
 
 extension Filters {
-    public init(filters: [Filter] = [], customFilters: [Filter] = [], languageSpecific: Bool = false) {
+    public init(filters: [Filter] = [], customFilters: [Filter] = []) {
         self.init()
         self.filters = filters
         self.customFilters = customFilters
-        self.languageSpecific = languageSpecific
     }
 }

@@ -1,12 +1,12 @@
 /* This code was generated automatically by proto-parser tool version 1 */
 
 import { PlatformRequest } from '@adg/webview-utils-kit';
-import { EmptyValue as ReturnValue, BoolValue as RequestMessage } from '../../types'
+import { OptionalError as ReturnValue, FilterGroupUpdate as RequestMessage } from '../../types'
 
 /**
- * Update language specific
+ * Switch a whole filter group on or off
  */
-export class UpdateLanguageSpecificRequest extends PlatformRequest<ReturnValue, RequestMessage> {
+export class UpdateFiltersGroupRequest extends PlatformRequest<ReturnValue, RequestMessage> {
     /**
      * Constructs a new request instance
      * @param requestMessage The request message or its constructor parameters
@@ -22,7 +22,7 @@ export class UpdateLanguageSpecificRequest extends PlatformRequest<ReturnValue, 
      * Fully qualified method name to be called on the backend
      * @returns The fully qualified method name
      */
-    public get FQN() { return 'FiltersService.UpdateLanguageSpecific'; }
+    public get FQN() { return 'FiltersService.UpdateFiltersGroup'; }
 
     /**
      * Processes the response bytes received from the backend

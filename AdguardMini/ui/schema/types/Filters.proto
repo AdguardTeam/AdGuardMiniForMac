@@ -6,7 +6,6 @@ option optimize_for = CODE_SIZE;
 message Filters {
     repeated Filter filters = 1;
     repeated Filter customFilters = 2;
-    bool languageSpecific = 3;
 }
 
 // Structure for filter groups
@@ -18,6 +17,13 @@ message FilterGroup {
 
 message FiltersUpdate {
     repeated int32 ids = 1;
+    bool isEnabled = 2;
+}
+
+// Switch of a whole filter group: its filters keep their selection but are
+// not applied until the group is switched back on.
+message FilterGroupUpdate {
+    int32 groupId = 1;
     bool isEnabled = 2;
 }
 
@@ -85,6 +91,9 @@ message FiltersIndex {
     map<int32, FiltersIds> recommendedFiltersIdsByGroupDict = 11;
     map<int32, FiltersIds> otherFiltersIdsByGroupDict = 12;
     int32 customGroupId = 13;
+    // Groups switched off by the user; filters inside them keep their
+    // selection but are not applied until the group is switched back on.
+    repeated int32 disabledGroupIds = 14;
 }
 
 message FiltersGroupedByExtensions {

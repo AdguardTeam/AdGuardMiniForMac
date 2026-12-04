@@ -19,7 +19,6 @@ private enum Constants {
     static var legacyAnnoyancesFilterId: Int { 14 }
 
     static var adguardBaseFilterId: Int { 2 }
-    static var adguardMobileAdsFilterId: Int { 11 }
 
     static let indexFiltersDiapason: ClosedRange<Int> = 1...999
 }
@@ -81,11 +80,15 @@ extension Legacy {
                 if isEnabled { enabled.insert(filterId) } else { disabled.insert(filterId) }
             }
 
-            // 4) Apply annoyances expansion
+            // 3) Apply annoyances expansion
             if !annoyancesToEnable.isEmpty {
                 enabled.formUnion(annoyancesToEnable)
                 disabled.subtract(annoyancesToEnable)
             }
+
+            // 4) AdGuard Mobile Ads is not applicable on desktop: dropped from both sets, so it stays untouched.
+            enabled.remove(AdGuardAdditionalFilterId.mobileAds)
+            disabled.remove(AdGuardAdditionalFilterId.mobileAds)
 
             // Final cleanup: no overlaps
             let overlap = enabled.intersection(disabled)

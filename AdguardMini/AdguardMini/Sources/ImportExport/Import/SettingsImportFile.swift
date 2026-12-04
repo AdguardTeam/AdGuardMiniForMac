@@ -14,8 +14,6 @@ import AML
 import FLM
 
 private enum Constants {
-    static let legacyCustomGroupId = 0
-
     static let legacyGroupsKey = "enabledLegacyGroups"
 }
 
@@ -300,10 +298,7 @@ final class SettingsImportFile: SettingsImportBase, @unchecked Sendable {
         }
 
         if let filters = settings.filters {
-            let langSpecificGroupId = FiltersDefinedGroup.languageSpecific.id
-            var enabledGroups: Set<Int> = Set(filters.enabledGroups ?? [])
-            let languageSpecificEnabled = enabledGroups.contains(langSpecificGroupId)
-            enabledGroups.insert(langSpecificGroupId)
+            let enabledGroups: Set<Int> = Set(filters.enabledGroups ?? [])
 
             containers.append(
                 .init(
@@ -314,8 +309,6 @@ final class SettingsImportFile: SettingsImportBase, @unchecked Sendable {
                     ]
                 )
             )
-
-            preferencesPayload[SettingsKey.languageSpecific.rawValue] = languageSpecificEnabled
 
             var userRulesConfig = Legacy.UserRulesConfig()
             if let filterIds = filters.enabledFilters {
@@ -343,7 +336,7 @@ final class SettingsImportFile: SettingsImportBase, @unchecked Sendable {
             }
 
             if let filters = filters.customFilters {
-                let isCustomFiltersEnabled = enabledGroups.contains(Constants.legacyCustomGroupId)
+                let isCustomFiltersEnabled = enabledGroups.contains(LegacyFilterGroupId.custom)
                 for filter in filters {
                     containers.append(
                         .init(
@@ -429,7 +422,7 @@ private extension SettingsImportFile {
             return
         case .legacyGroups:
             let enabledLegacyGroups = container.payload[Constants.legacyGroupsKey] as? Set<Int> ?? []
-            await self.apiService.disableGroupSpecificFilters(notIn: enabledLegacyGroups)
+            await self.apiService.syncGroupState(with: enabledLegacyGroups)
             return
         default:
             return
@@ -452,7 +445,16 @@ private extension SettingsImportFile {
         else {
             throw Error.invalidArchive
         }
-        let model = try ExchangeSettingsModel.Preferences(plist: dict, progress: progress)
+        var model = try ExchangeSettingsModel.Preferences(plist: dict, progress: progress)
+        // Archives created before group 7 moved into the group set carry it as a boolean.
+        if !(model.languageSpecific ?? true) {
+            var disabledGroupIds = model.disabledGroupIds ?? []
+            let languageSpecificGroupId = FiltersDefinedGroup.languageSpecific.id
+            if !disabledGroupIds.contains(languageSpecificGroupId) {
+                disabledGroupIds.append(languageSpecificGroupId)
+                model.disabledGroupIds = disabledGroupIds.sorted()
+            }
+        }
         let entity = try model.entity(progress: progress)
 
         try self.importPreferences(entity: entity, progress: progress, context: context)

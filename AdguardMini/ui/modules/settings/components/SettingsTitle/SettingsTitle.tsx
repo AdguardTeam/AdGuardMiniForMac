@@ -21,6 +21,10 @@ type SettingsTitleProps = {
     maxTopPadding?: boolean;
     children?: ComponentChildren;
     newLabel?: boolean;
+    /**
+     * Trailing control of the title line, e.g. the switch of a filter group.
+     */
+    controls?: ComponentChildren;
 } & Partial<ContextMenuProps>;
 
 /**
@@ -30,6 +34,7 @@ export function SettingsTitle({
     title,
     description,
     children,
+    controls,
     elements,
     maxTopPadding,
     reportBug,
@@ -73,6 +78,7 @@ export function SettingsTitle({
                         showReportBugTooltip={showReportBugTooltip}
                     />
                 )}
+                {controls && <div className={s.SettingsTitle_controls}>{controls}</div>}
             </div>
             {(description || children) && (
                 <div className={theme.layout.content}>

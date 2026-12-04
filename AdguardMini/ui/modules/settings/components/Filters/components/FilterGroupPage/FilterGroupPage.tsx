@@ -7,13 +7,15 @@ import { useState, useEffect, useMemo, useLayoutEffect } from 'preact/hooks';
 
 import { buttonProps } from 'Common/lib/keyboardActivation';
 import { SettingsTitle } from 'Modules/settings/components/SettingsTitle';
-import { useSettingsStore } from 'Modules/settings/lib/hooks';
-import { getNotificationSomethingWentWrongText } from 'SettingsLib/utils/translate';
+import { useNotificationSomethingWentWrongText, useSettingsStore } from 'SettingsLib/hooks';
 import { NotificationContext, NotificationsQueueIconType, NotificationsQueueType } from 'SettingsStore/modules';
 import theme from 'Theme';
-import { Icon, Layout, Text } from 'UILib';
+import { Icon, Layout, Switch, Text } from 'UILib';
 
-import { AddCustomFilterModal, CustomFilter, Filter, RemoveAllCustomFiltersModal } from '..';
+import { AddCustomFilterModal } from '../AddCustomFilterModal';
+import { CustomFilter } from '../CustomFilter';
+import { Filter } from '../Filter';
+import { RemoveAllCustomFiltersModal } from '../RemoveAllCustomFiltersModal';
 
 import s from './FilterGroupPage.module.pcss';
 
@@ -47,12 +49,22 @@ function FilterGroupPageComponent({
         },
         notification,
     } = useSettingsStore();
+    const notifyError = useNotificationSomethingWentWrongText();
     const [addFilterModal, setAddFilterModal] = useState(false);
     const [removeAllCustomFiltersModal, setRemoveAllCustomFiltersModal] = useState(false);
 
     const isCustomGroup = groupId === customGroupId;
 
     const group = groups.find((g) => g.groupId === groupId);
+
+    const groupTitle = isCustomGroup ? translate('filters.custom.filters') : group?.groupName ?? '';
+
+    const onGroupUpdate = async (value: boolean) => {
+        const error = await filters.switchFiltersGroup(groupId, value);
+        if (error) {
+            notifyError();
+        }
+    };
 
     const handleBack = () => {
         if (backLink) {
@@ -100,9 +112,17 @@ function FilterGroupPageComponent({
             type="settingsPage"
         >
             <SettingsTitle
+                controls={(
+                    <Switch
+                        ariaLabel={groupTitle}
+                        checked={filters.isGroupEnabled(groupId)}
+                        id={`filter_group_page_${groupId}`}
+                        onChange={onGroupUpdate}
+                    />
+                )}
                 description={isCustomGroup ? translate('filters.custom.filters.desc') : undefined}
                 elements={settingsTitleElements}
-                title={isCustomGroup ? translate('filters.custom.filters') : group?.groupName}
+                title={groupTitle}
             />
             {!isCustomGroup && nonCustomFilters.map((f: number) => (
                 <Filter
@@ -157,13 +177,7 @@ function FilterGroupPageComponent({
                             onClose: async () => {
                                 const error = await confirmDelete();
                                 if (error) {
-                                    notification.notify({
-                                        message: getNotificationSomethingWentWrongText(),
-                                        notificationContext: NotificationContext.info,
-                                        type: NotificationsQueueType.warning,
-                                        iconType: NotificationsQueueIconType.error,
-                                        closeable: true,
-                                    });
+                                    notifyError();
                                 }
                             },
                         });

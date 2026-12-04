@@ -26,6 +26,14 @@ export type HealthCheckDefaultStoryState = {
      */
     blockAds: boolean;
     /**
+     * True when the annoyances group is switched on.
+     */
+    isAnnoyanceGroupEnabled: boolean;
+    /**
+     * True when the social-widgets group is switched on.
+     */
+    isSocialWidgetsGroupEnabled: boolean;
+    /**
      * True when the social-buttons annoyance filter is enabled.
      */
     blockSocialButtons: boolean;
@@ -54,11 +62,13 @@ export type HealthCheckDefaultStoryState = {
  * @returns Whether the default story is eligible to appear.
  */
 export function isHealthCheckDefaultStoryEligible(state: HealthCheckDefaultStoryState): boolean {
-    const hasAllAnnoyanceDisabled = !state.blockSocialButtons
-        && !state.blockCookieNotice
-        && !state.blockPopups
-        && !state.blockWidgets
-        && !state.blockOtherAnnoyance;
+    const hasAllAnnoyanceDisabled = !state.isAnnoyanceGroupEnabled
+        || !state.isSocialWidgetsGroupEnabled
+        || (!state.blockSocialButtons
+            && !state.blockCookieNotice
+            && !state.blockPopups
+            && !state.blockWidgets
+            && !state.blockOtherAnnoyance);
 
     return state.lastUpdateMoreSevenDays
         || !state.blockAds

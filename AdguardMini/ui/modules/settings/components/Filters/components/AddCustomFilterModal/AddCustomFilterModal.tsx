@@ -7,8 +7,8 @@ import { useState, useEffect } from 'preact/hooks';
 
 import { CheckCustomFilterRequest } from 'Apis/requests/FiltersService';
 import { selectFile } from 'Modules/common/utils/selectFile';
-import { useSettingsStore } from 'Modules/settings/lib/hooks';
-import { NotificationContext, NotificationsQueueIconType, NotificationsQueueType } from 'Modules/settings/store/modules';
+import { useSettingsStore } from 'SettingsLib/hooks';
+import { NotificationContext, NotificationsQueueIconType, NotificationsQueueType } from 'SettingsStore/modules';
 import theme from 'Theme';
 import { Modal, Input, Checkbox, Text, ExternalLink, Button, Loader } from 'UILib';
 
