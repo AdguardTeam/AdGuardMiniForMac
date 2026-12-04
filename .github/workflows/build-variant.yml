@@ -122,25 +122,6 @@ jobs:
       prepare-script: |
         export SWIFT_REGISTRY_URL=${{ vars.SWIFT_REGISTRY_URL }}-virtual
 
-        # Build xcodebuild CLI build settings to override xcconfig defaults.
-        XCODEBUILD_OVERRIDE_ARGS=()
-        [ -n "$BUILD_CHANNEL" ] && XCODEBUILD_OVERRIDE_ARGS+=("AG_CHANNEL=$BUILD_CHANNEL")
-        [ -n "${{ inputs.version }}" ] && XCODEBUILD_OVERRIDE_ARGS+=("AG_VERSION=${{ inputs.version }}")
-        [ -n "${{ inputs.version-title }}" ] && XCODEBUILD_OVERRIDE_ARGS+=("AG_VERSION_TITLE=${{ inputs.version-title }}")
-        [ -n "${{ inputs.build-number }}" ] && XCODEBUILD_OVERRIDE_ARGS+=("AG_BUILD=${{ inputs.build-number }}")
-        while IFS= read -r arg; do
-          if [ -n "${arg}" ]; then
-            XCODEBUILD_OVERRIDE_ARGS+=("${arg}")
-          fi
-        done <<'XCODEBUILD_ARGS_EOF'
-        ${{ inputs.xcodebuild-args }}
-        XCODEBUILD_ARGS_EOF
-        {
-          echo "XCODEBUILD_OVERRIDE_ARGS<<EOF"
-          printf '%s\n' "${XCODEBUILD_OVERRIDE_ARGS[@]}"
-          echo "EOF"
-        } >> "$GITHUB_ENV"
-
         [ -f .nvmrc ] || { ./configure.sh; exit 0; }
         NODE_REQUIRED=$(sed 's/^v//; s/\..*//' < .nvmrc)
         NODE_CURRENT=$(node --version 2>/dev/null | sed 's/^v//; s/\..*//')
@@ -210,8 +191,29 @@ jobs:
           done
         fi
 
-        # ── Overrides (set by prepare-script) ─────────────────
-        mapfile -t XCODEBUILD_ARGS <<< "$XCODEBUILD_OVERRIDE_ARGS"
+        # ── Overrides ─────────────────────────────────────────
+        # Built here, not carried through the environment: the constants
+        # generator enumerates env lines and duplicates a setting-shaped line.
+        XCODEBUILD_ARGS=()
+        if [ -n "$BUILD_CHANNEL" ]; then
+          XCODEBUILD_ARGS+=("AG_CHANNEL=$BUILD_CHANNEL")
+        fi
+        if [ -n "${{ inputs.version }}" ]; then
+          XCODEBUILD_ARGS+=("AG_VERSION=${{ inputs.version }}")
+        fi
+        if [ -n "${{ inputs.version-title }}" ]; then
+          XCODEBUILD_ARGS+=("AG_VERSION_TITLE=${{ inputs.version-title }}")
+        fi
+        if [ -n "${{ inputs.build-number }}" ]; then
+          XCODEBUILD_ARGS+=("AG_BUILD=${{ inputs.build-number }}")
+        fi
+        while IFS= read -r arg; do
+          if [ -n "${arg}" ]; then
+            XCODEBUILD_ARGS+=("${arg}")
+          fi
+        done <<'XCODEBUILD_ARGS_EOF'
+        ${{ inputs.xcodebuild-args }}
+        XCODEBUILD_ARGS_EOF
 
         # ── Archive ───────────────────────────────────────────────────
         # Adhoc-sign: real identity requires profiles per target; exportArchive re-signs later.

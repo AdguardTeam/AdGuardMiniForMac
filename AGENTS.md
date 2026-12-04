@@ -1260,6 +1260,10 @@ humans and AI agents that consume project documentation.
    by letters, digits, or underscores. Entries with any other name are not
    settings and are ignored. The script writes the value as it arrives, so
    `xcodebuild` expands references like `$(AG_TEAM)` before the phase runs.
+   The CI Build step assembles the overrides as a local array and passes them
+   on the `xcodebuild` command line: overrides MUST NOT be carried through the
+   environment, because a multiline variable is enumerated line by line and a
+   setting-shaped line inside it becomes a second constant for one name.
 
    To build with a specific version from the command line:
    ```
