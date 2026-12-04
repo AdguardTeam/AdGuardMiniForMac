@@ -15,24 +15,22 @@ import AML
 // MARK: - AppStoreRateUs
 
 protocol AppStoreRateUs {
-    /// Notifies the rate-us controller that the settings window was opened.
+    /// Notifies the rate-us controller that a rate-us surface was opened.
     ///
     /// The review prompt is shown only after a debounce delay and only if the
-    /// `isWindowVisible` closure still reports the window as visible and the
+    /// `isWindowVisible` closure still reports the surface as on screen and the
     /// app as active.
     /// - Parameter isWindowVisible: A main-actor closure returning `true` when the
-    ///   settings window is still open and the app is in the foreground.
+    ///   surface is still on screen and the app is in the foreground.
     func onWindowOpened(isWindowVisible: @escaping @MainActor () -> Bool)
 }
 
-// MARK: - Constants
+// MARK: - RateUsPromptPresenting
 
-private enum Constants {
-    /// Minimum number of blocked ad requests required before the review prompt can be shown.
-    static let minBlockedAdsCount = 300
-
-    /// Delay in seconds between opening the settings window and showing the review prompt.
-    static let debounceDelay: TimeInterval = 7
+/// Presents the App Store review prompt.
+@MainActor
+protocol RateUsPromptPresenting {
+    func requestReview()
 }
 
 // MARK: - ReviewRequester
@@ -42,12 +40,15 @@ private enum Constants {
 /// `@MainActor` because every step touches AppKit: the prompt is presented in
 /// a window's view controller. The class itself is stateless.
 @MainActor
-private final class ReviewRequester {
-    static let shared = ReviewRequester()
+final class ReviewRequester: RateUsPromptPresenting {
+    /// `nonisolated` so a nonisolated initializer can use it as a default argument.
+    nonisolated static let shared = ReviewRequester()
 
     func requestReview() {
-        guard let window = NSApplication.shared.windows.first else {
-            LogWarn("Review request skipped: no windows")
+        guard let window = NSApplication.shared.keyWindow
+            ?? NSApplication.shared.mainWindow
+            ?? NSApplication.shared.windows.first(where: \.isVisible) else {
+            LogWarn("Review request skipped: no window to present in")
             return
         }
 
@@ -76,17 +77,31 @@ private final class ReviewRequester {
 /// `@unchecked Sendable` because `debounceTask` is touched only from the
 /// main-actor visibility callback that drives the rate-us request.
 final class AppStoreRateUsImpl: AppStoreRateUs, @unchecked Sendable {
+    /// Delay between a rate-us surface opening and the prompt, in seconds.
+    static let defaultDebounceDelay: TimeInterval = 3
+
     private let appMetadata: AppMetadata
-    private let statisticsService: StatisticsService
+    private let presenter: any RateUsPromptPresenting
+    private let debounceDelay: TimeInterval
+    private let stageInterval: (RateUsStage) -> TimeInterval
     private var debounceTask: Task<Void, Never>?
 
     /// Creates a new rate-us controller.
     /// - Parameters:
     ///   - appMetadata: Provides the current rate-us stage and the last no-crashes date.
-    ///   - statisticsService: Provides filtering statistics used for the activity threshold.
-    init(appMetadata: AppMetadata, statisticsService: StatisticsService) {
+    ///   - presenter: Presents the App Store review prompt.
+    ///   - debounceDelay: Delay in seconds between a surface opening and the prompt.
+    ///   - stageInterval: Required interval in seconds for a stage; defaults to the configured one.
+    init(
+        appMetadata: AppMetadata,
+        presenter: any RateUsPromptPresenting = ReviewRequester.shared,
+        debounceDelay: TimeInterval = AppStoreRateUsImpl.defaultDebounceDelay,
+        stageInterval: @escaping (RateUsStage) -> TimeInterval = \.interval
+    ) {
         self.appMetadata = appMetadata
-        self.statisticsService = statisticsService
+        self.presenter = presenter
+        self.debounceDelay = debounceDelay
+        self.stageInterval = stageInterval
     }
 
     func onWindowOpened(isWindowVisible: @escaping @MainActor () -> Bool) {
@@ -96,7 +111,7 @@ final class AppStoreRateUsImpl: AppStoreRateUs, @unchecked Sendable {
 
         self.debounceTask?.cancel()
         self.debounceTask = Task { @MainActor in
-            try? await Task.sleep(seconds: Constants.debounceDelay)
+            try? await Task.sleep(seconds: self.debounceDelay)
 
             guard !Task.isCancelled else {
                 LogDebug("Rate us request cancelled by debouncer")
@@ -119,23 +134,16 @@ final class AppStoreRateUsImpl: AppStoreRateUs, @unchecked Sendable {
             return false
         }
 
-        let blockedAdsCount = self.statisticsService.getAdsBlockedTotal(for: .all)
-        guard blockedAdsCount >= Constants.minBlockedAdsCount else {
-            LogDebug(
-                "Rate us check skipped: blocked ads \(blockedAdsCount) is less than \(Constants.minBlockedAdsCount)"
-            )
-            return false
-        }
-
         let currentStage = self.appMetadata.rateUsStage
         let elapsed = Date.now.timeIntervalSince(noCrashesDate)
+        let requiredInterval = self.stageInterval(currentStage)
 
-        let canShow = elapsed >= currentStage.interval
+        let canShow = elapsed >= requiredInterval
 
         if canShow {
             LogInfo("Rate us conditions met: stage=\(currentStage), elapsed=\(elapsed.fullHours)h")
         } else {
-            LogDebug("Rate us conditions not met: stage=\(currentStage), elapsed=\(elapsed.fullHours)h, required=\(currentStage.interval.fullHours)h")
+            LogDebug("Rate us conditions not met: stage=\(currentStage), elapsed=\(elapsed.fullHours)h, required=\(requiredInterval.fullHours)h")
         }
 
         return canShow
@@ -151,7 +159,7 @@ final class AppStoreRateUsImpl: AppStoreRateUs, @unchecked Sendable {
     @MainActor
     private func callRateUs() {
         LogInfo("Call rate us")
-        ReviewRequester.shared.requestReview()
+        self.presenter.requestReview()
     }
 }
 

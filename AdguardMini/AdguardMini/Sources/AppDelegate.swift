@@ -115,6 +115,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
                                 trayCallbackService.onEffectiveThemeChanged(
                                     EffectiveThemeValue.resolve(userSettingsManager.theme)
                                 )
+                                #if MAS
+                                self?.appStoreRateUs.onWindowOpened { [weak self] in
+                                    self?.isRateUsSurfaceVisible(.tray) ?? false
+                                }
+                                #endif
                             }
                             // Fires the recovery sequence via the bridge — ungated.
                             trayCallbackService.onTrayWindowVisibilityChange(BoolValue(visible))
@@ -167,15 +172,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
                                 settingsCallbackService.onWindowDidBecomeMain(EmptyValue())
 
                                 #if MAS
-                                // Rate-us trigger: debounced; skipped when Settings is hidden or the app is inactive.
+                                // Rate-us trigger: debounced; skipped unless the surface is visible and the app is active.
                                 self.appStoreRateUs.onWindowOpened { [weak self] in
-                                    guard let self,
-                                          let settingsWindow = self.webViewAppsController
-                                              .host(for: .settings)?.window else {
-                                        return false
-                                    }
-                                    return settingsWindow.occlusionState.contains(.visible)
-                                        && NSApplication.shared.isActive
+                                    self?.isRateUsSurfaceVisible(.settings) ?? false
                                 }
                                 #endif
                             }
@@ -665,6 +664,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
     private func hasVisibleImportantApps() -> Bool {
         self.webViewAppsController.hasAnyVisibleImportantWindow()
     }
+
+    #if MAS
+    /// True while the module's window is on screen and the app is active.
+    @MainActor
+    private func isRateUsSurfaceVisible(_ module: ModuleId) -> Bool {
+        self.webViewAppsController.isModuleWindowVisible(module) && NSApplication.shared.isActive
+    }
+    #endif
 
     /// This method checks if the currentAppleEvent event is a quit event and there is no system quit event, and the sender is the "com.apple.dock" app.
     /// - Returns: True if app quitting via dock.

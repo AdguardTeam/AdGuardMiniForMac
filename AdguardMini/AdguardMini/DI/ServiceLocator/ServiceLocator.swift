@@ -128,10 +128,7 @@ final class ServiceLocator {
 
     #if MAS
     private lazy var appStoreRateUs: AppStoreRateUs = {
-        AppStoreRateUsImpl(
-            appMetadata: self.appMetadata,
-            statisticsService: self.statisticsService
-        )
+        AppStoreRateUsImpl(appMetadata: self.appMetadata)
     }()
     #endif
 

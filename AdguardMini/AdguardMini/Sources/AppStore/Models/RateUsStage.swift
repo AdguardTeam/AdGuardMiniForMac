@@ -15,14 +15,24 @@ enum RateUsStage: Int {
     case second
     case third
 
+    /// Interval used when `devConfig.json` carries no override, by stage.
+    var defaultInterval: TimeInterval {
+        switch self {
+        case .first:  5.days
+        case .second: 40.days
+        case .third:  210.days
+        }
+    }
+
+    /// Interval actually applied; the debug override wins when present.
     var interval: TimeInterval {
         switch self {
         case .first:
-            self.getDevConfigVal(forKey: .rateUsFirstDuration, or: 14.days)
+            self.getDevConfigVal(forKey: .rateUsFirstDuration, or: self.defaultInterval)
         case .second:
-            self.getDevConfigVal(forKey: .rateUsSecondDuration, or: 90.days)
+            self.getDevConfigVal(forKey: .rateUsSecondDuration, or: self.defaultInterval)
         case .third:
-            self.getDevConfigVal(forKey: .rateUsThirdDuration, or: 210.days)
+            self.getDevConfigVal(forKey: .rateUsThirdDuration, or: self.defaultInterval)
         }
     }
 

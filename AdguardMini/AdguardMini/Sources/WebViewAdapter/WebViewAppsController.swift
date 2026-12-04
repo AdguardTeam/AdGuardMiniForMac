@@ -179,9 +179,19 @@ final class WebViewAppsController: ChildWindowControlling {
         // `host(for: .userrules)` is always nil. It is parented to settings,
         // Which stays visible underneath it, so settings covers its visibility.
         let moduleIds: [ModuleId] = [.tray, .settings, .onboarding]
-        return moduleIds.contains { module in
-            self.host(for: module)?.window.isVisible ?? false
-        }
+        return moduleIds.contains { self.isModuleWindowVisible($0) }
+    }
+
+    /// Whether the module's window is on screen right now.
+    ///
+    /// Main-actor-bound for the same reason as ``hasAnyVisibleImportantWindow()``:
+    /// it reads `NSWindow.isVisible`, which AppKit confines to the main thread.
+    /// A minimized window reports `false`, unlike ``isOnScreen(_:)``, which
+    /// counts it as reachable so the reaper keeps it — this answers what the
+    /// user sees, not what the user can still get back to.
+    @MainActor
+    func isModuleWindowVisible(_ module: ModuleId) -> Bool {
+        self.host(for: module)?.window.isVisible ?? false
     }
 
     /// Destroys module host if present (no-op if missing), tearing down the
