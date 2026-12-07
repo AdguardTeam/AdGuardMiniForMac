@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "ช่วยให้ AdGuard Mini บล็อกตัวติดตามที่ซ่อนอยู่ในอีเมลของคุณ";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "การป้องกันการติดตามอีเมลของ AdGuard";

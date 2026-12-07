@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "מאפשר ל-AdGuard Mini לחסום עוקבים נסתרים בדוא״ל שלך";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "הגנת AdGuard מפני מעקב בדוא״ל";

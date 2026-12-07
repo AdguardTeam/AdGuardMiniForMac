@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Cho phép AdGuard Mini chặn trình theo dõi ẩn trong email của bạn";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "Bảo vệ AdGuard chống theo dõi email";

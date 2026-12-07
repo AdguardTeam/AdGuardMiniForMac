@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "AdGuard Mini로 이메일 속 숨겨진 추적기를 차단해 보세요.";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "AdGuard Mail 추적 보호";

@@ -62,7 +62,7 @@
 "info_button_title_restarting" = "Opnieuw starten...";
 
 /* Info view - Common button title "Try again" */
-"info_common_button_title_try_again" = "Probeer opnieuw";
+"info_common_button_title_try_again" = "Opnieuw proberen";
 
 /* Info view - Base common subtitle "Your data may be exposed" */
 "info_base_common_subtitle" = "Jouw gegevens kunnen worden blootgesteld";
@@ -84,7 +84,7 @@ Info view - Subtitle "To get AdGuard Mini up and running properly, you’ll need
 "info_button_title_opening" = "Openen...";
 
 /* Domain view - Upsell CTA title "Unlock full protection" */
-"item_upsell_title" = "Volledige bescherming ontgrendelen";
+"item_upsell_title" = "Versterk je bescherming";
 
 /* Domain view - Upsell CTA description when trial is available */
 "item_upsell_description_trial" = "%d dagen gratis proberen";

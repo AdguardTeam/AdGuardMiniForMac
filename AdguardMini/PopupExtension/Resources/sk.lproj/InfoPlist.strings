@@ -1,2 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Umožňuje vám spravovať ochranu AdGuard Mini z panela nástrojov Safari, zobrazovať štatistiky a použiť pokročilé pravidlá blokovania";
+
 /* Bundle display name */
 "CFBundleDisplayName" = "AdGuard pre Safari";

@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Επιτρέπει στο AdGuard Mini να αποκλείει κρυφούς ιχνηλάτες στα email σας";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "Προστασία AdGuard από παρακολούθηση email";

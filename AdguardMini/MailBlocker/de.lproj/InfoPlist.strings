@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Ermöglicht AdGuard Mini, versteckte Tracker in deinen E-Mails zu blockieren";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "AdGuard-Schutz gegen E-Mail-Tracking";

@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Memungkinkan AdGuard Mini memblokir pelacak tersembunyi di email Anda";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "Perlindungan Pelacakan AdGuard Mail";

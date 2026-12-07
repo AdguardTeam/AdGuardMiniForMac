@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Pozwala AdGuard Mini blokować ukryte narzędzia śledzące w Twoich e-mailach";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "Ochrona AdGuard przed śledzeniem w e-mailach";

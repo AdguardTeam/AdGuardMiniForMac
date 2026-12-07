@@ -1,2 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Pomáha blokovať sledovacie nástroje a webovú analytiku";
+
 /* Bundle display name */
 "CFBundleDisplayName" = "AdGuard súkromie";

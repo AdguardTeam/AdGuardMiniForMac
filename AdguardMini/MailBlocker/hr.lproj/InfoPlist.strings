@@ -1,0 +1,5 @@
+/* Human Readable Description */
+"NSHumanReadableDescription" = "Omogućuje AdGuard Mini da blokira skrivene alate za praćenje u vašoj e-pošti";
+
+/* Bundle display name */
+"CFBundleDisplayName" = "AdGuard zaštita od praćenja e-pošte";

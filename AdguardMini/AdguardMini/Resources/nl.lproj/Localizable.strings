@@ -56,7 +56,7 @@
 "terminate_app_alert_button_title_run_in_background" = "Op de achtergrond uitvoeren";
 
 /* Terminating app Alert - Button title "Quit" */
-"terminate_app_alert_button_title_quit" = "Beëindigen";
+"terminate_app_alert_button_title_quit" = "Afsluiten";
 
 /* Terminating app Alert - Suppression Button title "Don’t ask me again" */
 "terminate_app_alert_suppression_button_title" = "Niet opnieuw vragen";
@@ -71,7 +71,7 @@
 "restart_button" = "Herstarten";
 
 /* Request user about restarting AdGuard Mini */
-"restarting_request_quit" = "Beëindigen";
+"restarting_request_quit" = "Afsluiten";
 
 /* Request user about restarting AdGuard Mini */
 "restarting_request_message_title" = "Je moet AdGuard opnieuw opstarten.";
@@ -103,7 +103,7 @@
 "close_button" = "Sluiten";
 
 /* Request user about resetting AdGuard Mini */
-"reset_setting_button" = "Herstellen";
+"reset_setting_button" = "Opnieuw instellen";
 
 /* Request user about resetting AdGuard Mini */
 "reset_settings_message" = "AdGuard Mini-instellingen opnieuw instellen?";
