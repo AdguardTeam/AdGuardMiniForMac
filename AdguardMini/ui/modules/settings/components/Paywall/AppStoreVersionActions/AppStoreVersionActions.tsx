@@ -126,12 +126,13 @@ function AppStoreVersionActionsComponent() {
                     </Text>
                     {trialPeriod && selectedPlanInfo && (
                         <Text lineHeight="none" type="t3">
-                            {translate(
-                                currentSelectedPlan === AppStoreSubscription.annual
-                                    ? 'settings.paywall.trial.then.yearly'
-                                    : 'settings.paywall.trial.then.monthly',
-                                { currencyAndPrice: selectedPlanInfo.displayPrice },
-                            )}
+                            {currentSelectedPlan === AppStoreSubscription.annual
+                                ? translate('settings.paywall.trial.then.yearly', {
+                                    currencyAndPrice: selectedPlanInfo.displayPrice,
+                                })
+                                : translate('settings.paywall.trial.then.monthly', {
+                                    currencyAndPrice: selectedPlanInfo.displayPrice,
+                                })}
                         </Text>
                     )}
                 </Button>

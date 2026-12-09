@@ -243,8 +243,7 @@ function CheckUpdatesComponent() {
                                         )}
                                         {filtersStatus === 'updated' && (
                                             <Text type="t2" div>
-                                                {translate.plural(
-                                                    'tray.update.filters.updated',
+                                                {translate.plural('tray.update.filters.updated',
                                                     filtersUpdateResult?.status.length || 1,
                                                 )}
                                             </Text>
