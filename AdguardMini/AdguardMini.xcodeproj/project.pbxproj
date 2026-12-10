@@ -5560,7 +5560,7 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/AdguardTeam/SafariConverterLib";
 			requirement = {
-				branch = v4.3.2;
+				branch = v4.3.4;
 				kind = branch;
 			};
 		};
