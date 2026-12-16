@@ -6,20 +6,19 @@ import { observer } from 'mobx-react-lite';
 
 import { useSettingsStore } from 'SettingsLib/hooks';
 import { SettingsEvent } from 'SettingsStore/modules';
-
-import { SettingsItemSwitch } from '../../../SettingsItem';
+import { Switch } from 'UILib';
 
 /**
- * Props for System-wide Protection switch component
+ * Props for System-wide Protection title switch component
  */
-type SwitchProps = {
+type ProtectionSwitchProps = {
     onNeedInstall(): void;
 };
 
 /**
- * System-wide Protection switch component for settings module
+ * System-wide Protection switch shown in the page title.
  */
-function SwitchComponent({ onNeedInstall }: SwitchProps) {
+function ProtectionSwitchComponent({ onNeedInstall }: ProtectionSwitchProps) {
     const { account, advancedBlocking, telemetry, settings } = useSettingsStore();
     const {
         urlFilterState: { isInstalled, userIntentEnabled },
@@ -48,16 +47,16 @@ function SwitchComponent({ onNeedInstall }: SwitchProps) {
     };
 
     return (
-        <SettingsItemSwitch
+        <Switch
+            ariaLabel={translate('advanced.blocking.system.wide')}
+            checked={isLicenseOrTrialActive && userIntentEnabled}
             disabled={isDisabled}
             enabling={isSystemWideProtectionEnabling}
+            id="system_wide_protection_enabled"
             muted={!isLicenseOrTrialActive || isSystemWideProtectionInactive}
-            icon="apps"
-            setValue={onUpdateSystemWideProtection}
-            title={translate('advanced.blocking.system.wide')}
-            value={isLicenseOrTrialActive && userIntentEnabled}
+            onChange={onUpdateSystemWideProtection}
         />
     );
 }
 
-export const Switch = observer(SwitchComponent);
+export const ProtectionSwitch = observer(ProtectionSwitchComponent);

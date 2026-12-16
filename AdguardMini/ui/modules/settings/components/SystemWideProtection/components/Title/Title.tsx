@@ -12,6 +12,7 @@ import { Button, Text } from 'UILib';
 
 import { SettingsTitle } from '../../../SettingsTitle';
 
+import { ProtectionSwitch } from './ProtectionSwitch';
 import s from './Title.module.pcss';
 
 import type { NotSupportedModalReason } from '../../../NotSupportedModal';
@@ -20,6 +21,7 @@ import type { NotSupportedModalReason } from '../../../NotSupportedModal';
  * Props for System-wide Protection title component
  */
 type TitleProps = {
+    onNeedInstall(): void;
     setShowNotSupportedModal(reason: NotSupportedModalReason): void;
     setShowResetCacheModal(value: boolean): void;
     setShowRemoveFilterModal(value: boolean): void;
@@ -28,7 +30,12 @@ type TitleProps = {
 /**
  * System-wide Protection title component for settings module
  */
-function TitleComponent({ setShowNotSupportedModal, setShowResetCacheModal, setShowRemoveFilterModal }: TitleProps) {
+function TitleComponent({
+    onNeedInstall,
+    setShowNotSupportedModal,
+    setShowResetCacheModal,
+    setShowRemoveFilterModal,
+}: TitleProps) {
     const { advancedBlocking, settings } = useSettingsStore();
     const { urlFilterNew: isSystemWideProtectionPageNew, urlFilterState: { isInstalled } } = advancedBlocking;
     const {
@@ -84,6 +91,7 @@ function TitleComponent({ setShowNotSupportedModal, setShowResetCacheModal, setS
 
     return (
         <SettingsTitle
+            controls={<ProtectionSwitch onNeedInstall={onNeedInstall} />}
             description={translate('advanced.blocking.system.wide.desc')}
             elements={isUnsupported ? undefined : [{
                 text: translate('advanced.blocking.system.wide.reset.cache'),

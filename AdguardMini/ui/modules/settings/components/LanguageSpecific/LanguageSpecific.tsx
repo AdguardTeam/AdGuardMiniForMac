@@ -11,7 +11,7 @@ import { useSettingsStore } from 'SettingsLib/hooks';
 import { getNotificationSomethingWentWrongText } from 'SettingsLib/utils/translate';
 import { NotificationContext, NotificationsQueueIconType, NotificationsQueueType, RouteName } from 'SettingsStore/modules';
 import theme from 'Theme';
-import { Icon, Input, Layout, Modal, Text } from 'UILib';
+import { Icon, Input, Layout, Modal, Text, Switch } from 'UILib';
 
 import { SettingsItemSwitch } from '../SettingsItem';
 import { SettingsTitle } from '../SettingsTitle';
@@ -115,19 +115,20 @@ function LanguageSpecificComponent() {
     return (
         <Layout className={s.LanguageSpecific} navigation={{ router, route: RouteName.safari_protection, title: translate('menu.safari.protection') }} type="settingsPage">
             <SettingsTitle
+                controls={(
+                    <Switch
+                        ariaLabel={translate('language.specific.title')}
+                        checked={filters.isGroupEnabled(definedGroups.languageSpecific)}
+                        id="language_specific_enabled"
+                        onChange={onToggleLanguageSpecific}
+                    />
+                )}
                 description={translate('language.specific.desc')}
                 elements={[{
                     text: translate('disable.all'),
                     action: () => setShowDisableModal(true),
                 }]}
                 title={translate('language.specific.title')}
-            />
-            <SettingsItemSwitch
-                className={s.LanguageSpecific_mainControl}
-                icon="lang"
-                setValue={onToggleLanguageSpecific}
-                title={translate('language.specific.title')}
-                value={filters.isGroupEnabled(definedGroups.languageSpecific)}
             />
             <Input
                 className={cx(s.LanguageSpecific_search)}

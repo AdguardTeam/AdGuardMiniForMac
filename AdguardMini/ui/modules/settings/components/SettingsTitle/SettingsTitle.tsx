@@ -22,7 +22,8 @@ type SettingsTitleProps = {
     children?: ComponentChildren;
     newLabel?: boolean;
     /**
-     * Trailing control of the title line, e.g. the switch of a filter group.
+     * Control of the title line, e.g. the switch that turns the page's feature
+     * on and off. It sits next to the title, before the context-menu icons.
      */
     controls?: ComponentChildren;
 } & Partial<ContextMenuProps>;
@@ -63,6 +64,7 @@ export function SettingsTitle({
                     {title}
                 </Text>
                 {newLabel && (<div className={s.SettingsTitle_newLabel}><Text type="t2">New</Text></div>)}
+                {controls && <div className={s.SettingsTitle_controls}>{controls}</div>}
                 {/* We have to use context menu twice due to on UserRules page
                 we have to show report bug and context menu separately */}
                 {doubleContextMenu && (
@@ -78,7 +80,6 @@ export function SettingsTitle({
                         showReportBugTooltip={showReportBugTooltip}
                     />
                 )}
-                {controls && <div className={s.SettingsTitle_controls}>{controls}</div>}
             </div>
             {(description || children) && (
                 <div className={theme.layout.content}>

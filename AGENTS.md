@@ -978,6 +978,17 @@ Blocker JSON consumed by the extension targets.
     without a build step that rewrites sources, and the three overrides are
     what separates a visually identical file from a broken one.
 
+15. **Feature switches in the page title**: A settings page whose feature can be
+    turned on and off renders that switch through `SettingsTitle.controls`
+    rather than in a separate row. The switch follows the title (and its "New"
+    badge) and precedes the context-menu icons; the page MUST NOT repeat its
+    own title as a switch row under the header.
+
+    **Rationale**: The design system's `Title Item` keeps the switch of the
+    page's feature next to the heading, so a switch row repeated the heading
+    and its description the header already showed, and read as a second,
+    unrelated control.
+
 ### Testing Discipline
 
 1. **XCTest for Swift**: Unit tests are located in `AdguardMini/AdguardMiniTests/`.

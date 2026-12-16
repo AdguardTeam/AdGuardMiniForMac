@@ -9,12 +9,24 @@ import { usePayedFuncsTitle, useSettingsStore } from 'SettingsLib/hooks';
 
 import { SettingsTitle } from '../../../SettingsTitle';
 
+import { ProtectionSwitch } from './ProtectionSwitch';
 import s from './Title.module.pcss';
+
+/**
+ * Props for Apple Mail tracking protection title component
+ */
+type TitleProps = {
+    /**
+     * Called on the first enable attempt, to show the Apple Mail extension
+     * onboarding dialog.
+     */
+    onShowOnboarding(): void;
+};
 
 /**
  * Apple Mail tracking protection title component for settings module
  */
-function TitleComponent() {
+function TitleComponent({ onShowOnboarding }: TitleProps) {
     const { advancedBlocking } = useSettingsStore();
     const { mailProtectionNew } = advancedBlocking;
 
@@ -22,6 +34,7 @@ function TitleComponent() {
 
     return (
         <SettingsTitle
+            controls={<ProtectionSwitch onShowOnboarding={onShowOnboarding} />}
             description={translate('advanced.blocking.mail.tracking.protection.desc')}
             newLabel={mailProtectionNew}
             title={translate('advanced.blocking.mail.tracking.protection')}

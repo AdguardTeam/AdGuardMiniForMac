@@ -11,7 +11,7 @@ import { Layout } from 'UILib';
 
 import { EnableMailDialog } from '../EnableMailDialog';
 
-import { ExtensionInstructions, HowItWorks, Switch, Title } from './components';
+import { ExtensionInstructions, HowItWorks, Title } from './components';
 
 /**
  * Apple Mail tracking protection page component for settings module
@@ -54,8 +54,7 @@ function MailProtectionComponent() {
 
     return (
         <Layout navigation={{ router, route: RouteName.advanced_blocking, title: translate('menu.advanced.blocking.title') }} type="settingsPage">
-            <Title />
-            <Switch onShowOnboarding={() => setShowEnableDialog(true)} />
+            <Title onShowOnboarding={() => setShowEnableDialog(true)} />
             <HowItWorks />
             {isLicenseOrTrialActive && <ExtensionInstructions enabled={mailProtection} />}
             {showEnableDialog && <EnableMailDialog onClose={() => setShowEnableDialog(false)} />}

@@ -12,9 +12,8 @@ import { openUserRulesWindow } from 'Modules/settings/lib/openUserRulesWindow';
 import { useSettingsStore } from 'SettingsLib/hooks';
 import { NotificationContext, NotificationsQueueIconType, NotificationsQueueType, RouteName, SettingsEvent } from 'SettingsStore/modules';
 import theme from 'Theme';
-import { Modal, Input, Pagination, Icon, Text, Button } from 'UILib';
+import { Modal, Input, Pagination, Icon, Text, Button, Switch } from 'UILib';
 
-import { SettingsItemSwitch } from '../SettingsItem';
 import { SettingsTitle } from '../SettingsTitle';
 
 import { RulesList, OpenedEditorPlug, ImportModal } from './components';
@@ -133,6 +132,16 @@ function UserRulesComponent() {
         <div className={cx(s.UserRules, showPagination && s.UserRules__padding)}>
             <div>
                 <SettingsTitle
+                    controls={(
+                        <Switch
+                            ariaLabel={translate('menu.user.rules')}
+                            checked={enabled}
+                            id="user_rules_enabled"
+                            onChange={(e) => {
+                                userRules.updateUserRulesEnabled(e);
+                            }}
+                        />
+                    )}
                     description={isScrolling ? undefined : translate('user.rules.desc')}
                     elements={[{
                         text: translate('user.rules.open.rules.editor'),
@@ -174,17 +183,6 @@ function UserRulesComponent() {
                         </Button>
                     )}
                 </SettingsTitle>
-                {!isScrolling && (
-                    <SettingsItemSwitch
-                        className={s.UserRules_mainControl}
-                        icon="custom_rule"
-                        setValue={(e) => {
-                            userRules.updateUserRulesEnabled(e);
-                        }}
-                        title={translate('user.rules')}
-                        value={enabled}
-                    />
-                )}
                 <Input
                     className={cx(s.UserRules_search, isScrolling && s.UserRules_search__scroll)}
                     disabled={isRuleEditorWindowOpened}

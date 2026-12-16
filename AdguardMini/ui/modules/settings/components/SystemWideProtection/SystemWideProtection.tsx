@@ -18,7 +18,6 @@ import {
     ProtectionLevel,
     RemoveFilterModal,
     ResetCacheModal,
-    Switch,
     Title,
     Troubleshooting,
 } from './components';
@@ -79,11 +78,11 @@ function SystemWideProtectionComponent() {
     return (
         <Layout navigation={{ router, route: RouteName.advanced_blocking, title: translate('menu.advanced.blocking.title') }} type="settingsPage">
             <Title
+                onNeedInstall={() => setShowInstallModal(true)}
                 setShowNotSupportedModal={setNotSupportedReason}
                 setShowRemoveFilterModal={setShowRemoveFilterModal}
                 setShowResetCacheModal={setShowResetCacheModal}
             />
-            <Switch onNeedInstall={() => setShowInstallModal(true)} />
             <ProtectionLevel />
             <FilteringRules />
             <HowItWorks />
