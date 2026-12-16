@@ -21,6 +21,7 @@ export function CheckingLicenseStatusModal({
 }: CheckingLicenseStatusModalProps) {
     return (
         <Modal
+            contentClassName={s.CheckingLicenseStatusModal_content}
             headerSlot={<AgnarWithTablet className={s.CheckingLicenseStatusModal_image} />}
             submitAction={onClose}
             submitClassName={theme.button.greenSubmit}
