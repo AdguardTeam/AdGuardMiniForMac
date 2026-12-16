@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Blokuje záludné reklamy, zabraňuje sledovaniu v aplikáciách a prehliadačoch a udržiava ochranu aktuálnu",
     "advanced.blocking.rules.desc": "Pravidlá CSS, selektory CSS a skripty, ktoré umožňujú AdGuardu blokovať zložité reklamy, ako sú reklamy YouTube v prehliadači Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Bráni webovým stránkam <b>rozpoznať</b> váš blokovač reklám a znova vkladať zablokované reklamy",
+    "advanced.blocking.extra.desc": "Bráni webovým stránkam rozpoznať váš blokovač reklám a znova vkladať zablokované reklamy",
     "advanced.blocking.extra.try": "Dostupné v plnej verzii. <btn>Vyskúšajte zadarmo</btn>",
     "advanced.blocking.extra.apple.mail": "Podpora Apple Mail je dostupná v <btn>plnej verzii</btn>",
     "advanced.blocking.extra.pay": "K dispozícii v plnej verzii. <btn>Získať plnú verziu</btn>",

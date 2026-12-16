@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Zavira zvite oglase, preprečuje sledenje v aplikacijah in brskalnikih ter ohranja zaščito posodobljeno",
     "advanced.blocking.rules.desc": "CSS pravila, CSS izbirniki in scriptleti, ki omogočajo AdGuardu blokiranje zahtevnih oglasov, kot so YouTube oglasi v Safariju",
     "advanced.blocking.extra": "Uporabi AdGuard Extra",
-    "advanced.blocking.extra.desc": "Spletnim mestom preprečuje, da bi <b>zaznala</b> vaš blokirnik oglasov in znova vstavila blokirane oglase",
+    "advanced.blocking.extra.desc": "Spletnim mestom preprečuje, da bi zaznala vaš blokirnik oglasov in znova vstavila blokirane oglase",
     "advanced.blocking.extra.try": "Na voljo v polni različici. <btn>Preizkusi brezplačno</btn>",
     "advanced.blocking.extra.apple.mail": "Podpora za Apple Mail je na voljo v <btn>polni različici</btn>",
     "advanced.blocking.extra.pay": "Na voljo v polni različici. <btn>Pridobi polno različico</btn>",

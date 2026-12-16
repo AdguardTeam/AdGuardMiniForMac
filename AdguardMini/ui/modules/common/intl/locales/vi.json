@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Chặn quảng cáo khó chịu, ngăn chặn theo dõi trong ứng dụng và trình duyệt, đồng thời luôn cập nhật sự bảo vệ",
     "advanced.blocking.rules.desc": "Các quy tắc CSS, bộ chọn CSS và scriptlet cho phép AdGuard chặn quảng cáo phức tạp như quảng cáo YouTube trên Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Ngăn trang web <b>phát hiện</b> trình chặn quảng cáo của bạn và chèn lại quảng cáo đã bị chặn",
+    "advanced.blocking.extra.desc": "Ngăn trang web phát hiện trình chặn quảng cáo của bạn và chèn lại quảng cáo đã bị chặn",
     "advanced.blocking.extra.try": "Có sẵn trong phiên bản đầy đủ. <btn>Dùng thử miễn phí</btn>",
     "advanced.blocking.extra.apple.mail": "Hỗ trợ Apple Mail có trong <btn>phiên bản đầy đủ</btn>",
     "advanced.blocking.extra.pay": "Có sẵn trong phiên bản đầy đủ. <btn>Nhận phiên bản đầy đủ</btn>",

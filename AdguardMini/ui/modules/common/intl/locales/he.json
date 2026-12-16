@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "חוסם פרסומות מתוחכמות, מונע מעקב באפליקציות ובדפדפנים, ושומר על ההגנה מעודכנת",
     "advanced.blocking.rules.desc": "כללי CSS, בוררי CSS וקצריפטים שמאפשרים ל-AdGuard לחסום פרסומות מורכבות כמו פרסומות YouTube ב-Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "מונע מאתרים <b>לזהות</b> את חוסם הפרסומות שלך ולהכניס מחדש פרסומות חסומות",
+    "advanced.blocking.extra.desc": "מונע מאתרים לזהות את חוסם הפרסומות שלך ולהכניס מחדש פרסומות חסומות",
     "advanced.blocking.extra.try": "זמין בגרסה המלאה. <btn>נסה בחינם</btn>",
     "advanced.blocking.extra.apple.mail": "התמיכה ב-Apple Mail זמינה ב<btn>גרסה המלאה</btn>",
     "advanced.blocking.extra.pay": "זמין בגרסה המלאה. <btn>קבל גרסה מלאה</btn>",

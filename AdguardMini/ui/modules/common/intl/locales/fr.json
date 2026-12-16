@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Bloque les publicités trompeuses, empêche le suivi dans les applications et navigateurs, et maintient la protection à jour",
     "advanced.blocking.rules.desc": "Règles CSS, sélecteurs CSS et scriptlets qui permettent à AdGuard de bloquer les publicités complexes comme les publicités YouTube dans Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Empêche les sites Web de <b>détecter</b> votre bloqueur de publicité et de réinsérer les pubs bloquées",
+    "advanced.blocking.extra.desc": "Empêche les sites Web de détecter votre bloqueur de publicité et de réinsérer les pubs bloquées",
     "advanced.blocking.extra.try": "Disponible en version complète. <btn>Essai gratuit</btn>",
     "advanced.blocking.extra.apple.mail": "La prise en charge d’Apple Mail est disponible dans la <btn>version complète</btn>",
     "advanced.blocking.extra.pay": "Disponible en version complète. <btn>Obtenir la version complète</btn>",

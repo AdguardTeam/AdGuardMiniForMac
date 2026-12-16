@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Блокує складну рекламу, запобігає стеженню в застосунках і браузерах та підтримує захист оновленим",
     "advanced.blocking.rules.desc": "CSS-правила, CSS-селектори та скриптлети, які дозволяють AdGuard блокувати складну рекламу, таку як реклама на YouTube у Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Не дозволяє вебсайтам <b>виявляти</b> блокувальник реклами та повторно вставляти заблоковану рекламу",
+    "advanced.blocking.extra.desc": "Не дозволяє вебсайтам виявляти блокувальник реклами та повторно вставляти заблоковану рекламу",
     "advanced.blocking.extra.try": "Доступно у повній версії. <btn>Спробувати безплатно</btn>",
     "advanced.blocking.extra.apple.mail": "Підтримка Apple Mail доступна в <btn>повній версії</btn>",
     "advanced.blocking.extra.pay": "Доступно у повній версії. <btn>Отримати повну версію</btn>",

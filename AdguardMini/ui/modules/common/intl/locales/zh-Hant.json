@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "封鎖刁鑽的廣告，阻止應用程式和瀏覽器中的追蹤，並保持防護始終最新。",
     "advanced.blocking.rules.desc": "CSS 規則、CSS 選擇器和腳本允許 AdGuard 封鎖 Safari 中的復雜廣告（例如 YouTube 廣告）。",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "防止網站<b>偵測</b>到您的廣告封鎖程式並重新插入已封鎖的廣告",
+    "advanced.blocking.extra.desc": "防止網站偵測到您的廣告封鎖程式並重新插入已封鎖的廣告",
     "advanced.blocking.extra.try": "在完整版中可用。<btn>免費試用</btn>",
     "advanced.blocking.extra.apple.mail": "Apple Mail 支援功能可在<btn>完整版</btn>中使用",
     "advanced.blocking.extra.pay": "在完整版中可用。<btn>立即取得完整版</btn>",

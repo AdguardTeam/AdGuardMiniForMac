@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Blokkolja a trükkös hirdetéseket, megakadályozza a nyomkövetést az alkalmazásokban és böngészőkben, és naprakészen tartja a védelmet",
     "advanced.blocking.rules.desc": "CSS-szabályok, CSS-szeletorok és scriptletek, amelyek lehetővé teszik az AdGuard számára, hogy összetett hirdetéseket, például YouTube-hirdetéseket blokkoljon a Safariban",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Megakadályozza, hogy a webhelyek <b>felismerjék</b> a hirdetésblokkolódat és újra beszúrják a blokkolt hirdetéseket",
+    "advanced.blocking.extra.desc": "Megakadályozza, hogy a webhelyek felismerjék a hirdetésblokkolódat és újra beszúrják a blokkolt hirdetéseket",
     "advanced.blocking.extra.try": "A teljes verzióban érhető el. <btn>Próbálja ki ingyen</btn>",
     "advanced.blocking.extra.apple.mail": "Az Apple Mail támogatása a <btn>teljes verzióban</btn> érhető el",
     "advanced.blocking.extra.pay": "A teljes verzióban érhető el. <btn>Szerezze be a teljes verziót</btn>",

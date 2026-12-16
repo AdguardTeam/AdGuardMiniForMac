@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Memblokir iklan yang membingungkan, mencegah pelacakan di aplikasi dan peramban, serta memastikan perlindungan selalu diperbarui",
     "advanced.blocking.rules.desc": "Aturan CSS, pemilih CSS, dan scriptlet yang memungkinkan AdGuard untuk memblokir iklan kompleks seperti iklan YouTube di Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Mencegah situs web <b>mendeteksi</b> pemblokir Iklan Anda dan memasukkan kembali iklan yang terblokir",
+    "advanced.blocking.extra.desc": "Mencegah situs web mendeteksi pemblokir Iklan Anda dan memasukkan kembali iklan yang terblokir",
     "advanced.blocking.extra.try": "Tersedia dalam versi lengkap. <btn>Coba gratis</btn>",
     "advanced.blocking.extra.apple.mail": "Dukungan Apple Mail tersedia di <btn>versi lengkap</btn>",
     "advanced.blocking.extra.pay": "Tersedia dalam versi lengkap. <btn>Dapatkan versi lengkap</btn>",

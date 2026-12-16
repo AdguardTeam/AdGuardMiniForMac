@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Блакіруе складаную рэкламу, прадухіляе сачэнне ў праграмах і браўзерах і забяспечвае актуальную абарону",
     "advanced.blocking.rules.desc": "CSS-правілы, CSS-селектары і скрыптлеты, якія дазваляюць AdGuard блакіраваць складаныя рэкламныя аб'явы, напрыклад, рэкламу на YouTube у Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Не дазваляе сайтам <b>выяўляць</b> ваш блакіроўшчык рэкламы і зноў устаўляць заблакіраваныя аб'явы",
+    "advanced.blocking.extra.desc": "Не дазваляе сайтам выяўляць ваш блакіроўшчык рэкламы і зноў устаўляць заблакіраваныя аб'явы",
     "advanced.blocking.extra.try": "Даступна ў поўнай версіі. <btn>Паспрабуйце бясплатна</btn>",
     "advanced.blocking.extra.apple.mail": "Падтрымка Apple Mail даступная ў <btn>поўнай версіі</btn>",
     "advanced.blocking.extra.pay": "Даступна ў поўнай версіі. <btn>Атрымайце поўную версію</btn>",

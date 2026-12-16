@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "บล็อกโฆษนาที่ซับซ้อน ป้องกันการติดตามใน แอปและเบราว์เซอร์ และ รักษาการป้องกันให้เป็นปัจจุบันอยู่เสมอ",
     "advanced.blocking.rules.desc": "กฎ CSS, ตัวเลือก CSS และ scriptlet ที่อนุญาตให้ AdGuard บล็อกโฆษนาซับซ้อน เช่น โฆษนา YouTube ใน Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "ป้องกันไม่ให้เว็บไซต์ <b>ตรวจจับ</b> ตัวบล็อกโฆษณาของคุณและแทรกโฆษณาที่ถูกบล็อกกลับเข้ามา",
+    "advanced.blocking.extra.desc": "ป้องกันไม่ให้เว็บไซต์ ตรวจจับ ตัวบล็อกโฆษณาของคุณและแทรกโฆษณาที่ถูกบล็อกกลับเข้ามา",
     "advanced.blocking.extra.try": "สามารถใช้ได้ในเวอร์ชันเต็ม <btn>ทดลองใช้ฟรี</btn>",
     "advanced.blocking.extra.apple.mail": "การรองรับ Apple Mail มีใน<btn>เวอร์ชันเต็ม</btn>",
     "advanced.blocking.extra.pay": "สามารถใช้ได้ในเวอร์ชันเต็ม <btn>รับเวอร์ชันเต็ม</btn>",

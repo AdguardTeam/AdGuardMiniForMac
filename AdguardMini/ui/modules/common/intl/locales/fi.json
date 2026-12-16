@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Estää hankalia mainoksia, estää seurannan sovelluksissa ja selaimissa ja pitää suojauksen ajan tasalla",
     "advanced.blocking.rules.desc": "CSS-säännöt, CSS-valitsimet ja skriptit, jotka mahdollistavat AdGuardin estämään monimutkaisia mainoksia, kuten YouTube-mainokset Safarissa",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Estää verkkosivustoja <b>havaitsemasta</b> mainostenesto-ohjelmaasi ja lisäämästä estettyjä mainoksia uudelleen",
+    "advanced.blocking.extra.desc": "Estää verkkosivustoja havaitsemasta mainostenesto-ohjelmaasi ja lisäämästä estettyjä mainoksia uudelleen",
     "advanced.blocking.extra.try": "Saatavilla täysversiona. <btn>Kokeile ilmaiseksi</btn>",
     "advanced.blocking.extra.apple.mail": "Apple Mail -tuki on saatavilla <btn>täysversiossa</btn>",
     "advanced.blocking.extra.pay": "Saatavilla täysversiona. <btn>Hanki täysversio</btn>",

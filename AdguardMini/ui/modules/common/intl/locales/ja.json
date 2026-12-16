@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "巧妙な広告をブロックし、アプリやブラウザでのトラッキングを防止し、保護を最新の状態に保ちます。",
     "advanced.blocking.rules.desc": "CSSルール、CSSセレクタ、scriptletsという高度なルールを使って、AdGuardは複雑な広告（SafariでのYouTube広告など）をブロックすることができます。",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "ウェブサイトが広告ブロッカーを<b>検出</b>し、ブロック済み広告を再挿入するのを防ぎます。",
+    "advanced.blocking.extra.desc": "ウェブサイトが広告ブロッカーを検出し、ブロック済み広告を再挿入するのを防ぎます。",
     "advanced.blocking.extra.try": "フルバージョンで利用可能。<btn>無料で試してみる</btn>",
     "advanced.blocking.extra.apple.mail": "Appleの「メール」への対応は<btn>フルバージョン</btn>で利用可能です。",
     "advanced.blocking.extra.pay": "フルバージョンで利用可能。<btn>フルバージョンをGET</btn>",

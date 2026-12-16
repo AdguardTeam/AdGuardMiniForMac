@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Zorlu reklamları engeller, uygulamalarda ve tarayıcılarda izlemeyi önler ve korumayı güncel tutar",
     "advanced.blocking.rules.desc": "AdGuard'ın Safari'de YouTube reklamları gibi karmaşık reklamları engellemesini sağlayan CSS kuralları, CSS seçiciler ve betik dosyaları",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Web sitelerinin reklam engelleyicinizi <b>algılamasını</b> ve engellenen reklamları yeniden eklemesini önler",
+    "advanced.blocking.extra.desc": "Web sitelerinin reklam engelleyicinizi algılamasını ve engellenen reklamları yeniden eklemesini önler",
     "advanced.blocking.extra.try": "Tam sürümde mevcuttur. <btn>Ücretsiz dene</btn>",
     "advanced.blocking.extra.apple.mail": "Apple Mail desteği <btn>tam sürümde</btn> mevcuttur",
     "advanced.blocking.extra.pay": "Tam sürümde mevcuttur. <btn>Tam sürümü edin</btn>",

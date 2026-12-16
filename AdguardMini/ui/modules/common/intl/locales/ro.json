@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Blochează reclamele dificile, previne urmărirea în aplicații și browsere și menține protecția actualizată",
     "advanced.blocking.rules.desc": "Reguli CSS, selectori CSS și scripturi care permit AdGuard să blocheze reclame complexe, precum reclamele YouTube în Safari",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Împiedică site-urile să îți <b>detecteze</b> blocantul de reclame și să reintroducă reclamele blocate",
+    "advanced.blocking.extra.desc": "Împiedică site-urile să îți detecteze blocantul de reclame și să reintroducă reclamele blocate",
     "advanced.blocking.extra.try": "Disponibil în versiunea completă. <btn>Încercați gratuit</btn>",
     "advanced.blocking.extra.apple.mail": "Suportul pentru Apple Mail este disponibil în <btn>versiunea completă</btn>",
     "advanced.blocking.extra.pay": "Disponibil în versiunea completă. <btn>Obțineți versiunea completă</btn>",

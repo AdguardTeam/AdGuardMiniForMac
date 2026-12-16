@@ -373,7 +373,7 @@
     "advanced.blocking.desc": "Blockiert hartnäckige Werbung, schützt vor Tracking in Apps und Browsern und hält deinen Schutz immer aktuell",
     "advanced.blocking.rules.desc": "CSS-Regeln, CSS-Selektoren und Scriptlets, mit denen AdGuard komplexe Werbung wie YouTube-Werbung in Safari blockieren kann",
     "advanced.blocking.extra": "AdGuard Extra",
-    "advanced.blocking.extra.desc": "Verhindert, dass Websites deinen Werbeblocker <b>erkennen</b> und blockierte Werbung erneut einblenden",
+    "advanced.blocking.extra.desc": "Verhindert, dass Websites deinen Werbeblocker erkennen und blockierte Werbung erneut einblenden",
     "advanced.blocking.extra.try": "Verfügbar in der Vollversion. <btn>Kostenlos testen</btn>",
     "advanced.blocking.extra.apple.mail": "Die Unterstützung für Apple Mail ist in der <btn>Vollversion</btn> verfügbar",
     "advanced.blocking.extra.pay": "Verfügbar in der Vollversion. <btn>Vollversion erhalten</btn>",
