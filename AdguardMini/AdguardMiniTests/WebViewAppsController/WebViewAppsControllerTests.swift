@@ -129,8 +129,9 @@ final class WebViewAppsControllerTests: XCTestCase {
     }
 
     /// The visible-windows scan must see a shown settings window and report
-    /// False once it is hidden. The quit path uses this scan to decide
-    /// Whether the first keep-running quit should be swallowed.
+    /// False once it is hidden.
+    /// The quit path uses this scan to decide whether a keep-running quit
+    /// should be swallowed.
     @MainActor
     func testHasAnyVisibleImportantWindow_TracksSettingsVisibility() {
         let controller = makeController()
@@ -148,5 +149,71 @@ final class WebViewAppsControllerTests: XCTestCase {
     func testHasAnyVisibleImportantWindow_IsFalseWithNoHosts() {
         let controller = makeController()
         XCTAssertFalse(controller.hasAnyVisibleImportantWindow())
+    }
+
+    /// The editor is a window of its own, so hiding settings leaves it on screen.
+    @MainActor
+    func testHasAnyVisibleImportantWindow_CountsVisibleChildWindow() throws {
+        let controller = makeController()
+        controller.show(.settings)
+        try openUserRulesEditor(in: controller)
+
+        controller.hide(.settings)
+
+        XCTAssertTrue(controller.hasAnyVisibleImportantWindow())
+    }
+
+    /// A quit hides the editor rather than closing it, so unsaved rules survive.
+    @MainActor
+    func testHideVisibleChildWindows_HidesTheEditorAndKeepsHostAlive() throws {
+        let controller = makeController()
+        controller.show(.settings)
+        try openUserRulesEditor(in: controller)
+        let childHost = try XCTUnwrap(
+            controller.childHost(for: ChildWindow.userRuleEditorWindowId)
+        )
+        XCTAssertTrue(childHost.window.isVisible, "precondition: the editor is on screen")
+
+        controller.hideVisibleChildWindows()
+
+        XCTAssertFalse(childHost.window.isVisible)
+        XCTAssertIdentical(
+            controller.childHost(for: ChildWindow.userRuleEditorWindowId),
+            childHost
+        )
+    }
+
+    /// A quit into the background must leave no window on screen, the editor
+    /// included, and must keep it alive for the next open.
+    @MainActor
+    func testHideSettingsWindowGroup_HidesSettingsAndEditor() throws {
+        let controller = makeController()
+        controller.show(.settings)
+        try openUserRulesEditor(in: controller)
+        let editorHost = try XCTUnwrap(
+            controller.childHost(for: ChildWindow.userRuleEditorWindowId)
+        )
+        XCTAssertTrue(controller.hasAnyVisibleImportantWindow(), "precondition: windows are on screen")
+
+        controller.hideSettingsWindowGroup()
+
+        XCTAssertFalse(controller.isModuleWindowVisible(.settings))
+        XCTAssertFalse(editorHost.window.isVisible)
+        XCTAssertFalse(controller.hasAnyVisibleImportantWindow())
+        XCTAssertIdentical(
+            controller.childHost(for: ChildWindow.userRuleEditorWindowId),
+            editorHost
+        )
+    }
+
+    /// Opens the user-rules editor as a child window of settings.
+    private func openUserRulesEditor(in controller: WebViewAppsController) throws {
+        let params = ChildWindowParams(
+            id: ChildWindow.userRuleEditorWindowId,
+            width: 400,
+            height: 300,
+            caption: "editor"
+        )
+        _ = try controller.openChildWindow(parent: .settings, html: nil, params: params)
     }
 }

@@ -680,6 +680,7 @@
 				Core/DeveloperConfigUtils.swift,
 				Core/EventBus.swift,
 				Core/KeychainManager.swift,
+				Core/Models/QuitPolicy.swift,
 				Core/Models/QuitReaction.swift,
 				Core/RestartableService.swift,
 				Filters/FilterGroupState.swift,
