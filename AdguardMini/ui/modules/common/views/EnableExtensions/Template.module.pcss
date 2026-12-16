@@ -43,6 +43,8 @@
 
     &_gap {
         height: 40px;
+        /* Fixed header gap; the illustration takes the slack instead. */
+        flex-shrink: 0;
 
         &__center {
             height: 0;
@@ -52,7 +54,9 @@
 
     &_content {
         width: var(--wrapperWidth);
-        margin: 0 auto;
+        /* Designed gap above the buttons, kept even when a translation fills the page. */
+        margin: 0 auto var(--m-s);
+        flex-shrink: 0;
 
         &_title {
             margin-bottom: var(--m-xs);
@@ -68,6 +72,7 @@
 
     &_buttons {
         margin: auto 0 var(--m-xxs);
+        flex-shrink: 0;
         display: flex;
         width: auto;
         align-items: center;
