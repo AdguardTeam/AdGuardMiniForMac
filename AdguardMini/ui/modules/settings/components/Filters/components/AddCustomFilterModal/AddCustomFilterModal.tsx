@@ -131,6 +131,7 @@ function AddCustomFilterModalComponent({
         <Modal
             contentPadding={false}
             description={description}
+            headerClassName={s.AddCustomFilterModal_header}
             title={error === 'addCustomFilterError' ? translate('filters.add.custom.failed') : translate('filters.add.custom')}
             onClose={onClose}
         >
