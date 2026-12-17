@@ -52,7 +52,7 @@ export function FrameContent({ frame, frameIdNavigation, onClose, titleId }: Fra
                         )}
                     />
                 )}
-            <div>
+            <div className={s.FrameContent_text}>
                 {title && (<Text className={s.FrameContent_title} id={titleId} tabIndex={-1} type="h4">{title}</Text>)}
                 {description && (
                     <Text className={s.FrameContent_description} type="t1">{description}</Text>
@@ -63,7 +63,7 @@ export function FrameContent({ frame, frameIdNavigation, onClose, titleId }: Fra
                 <Button
                     key={`${index}-${button.title}`}
                     className={button.type === 'secondary' ? s.FrameContent_buttonSecondary : s.FrameContent_button}
-                    type={button.type === 'secondary' ? 'outlined' : 'submit'}
+                    type={button.type === 'secondary' ? 'text' : 'submit'}
                     onClick={() => handleButtonClick(button)}
                 >
                     <Text
