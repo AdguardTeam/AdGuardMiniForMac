@@ -72,7 +72,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
 
     private let metricKitSubscriber: MetricKitSubscriber = MetricKitSubscriberImpl()
     private var performQuit = false
-    private var firstExitTry: Bool = true
     private var readyToTerminate: Bool = false
 
     private var migrationSuccess: Bool = false
@@ -385,33 +384,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
         self.performQuit = false
 
         Task { @MainActor in
+            // Snapshot first: the decision reads what the user saw.
+            let hasVisibleWindow = self.webViewAppsController.hasAnyVisibleImportantWindow()
+
             self.webViewAppsController.hide(.tray)
 
-            guard await self.shouldProcessQuit() else {
-                return
-            }
-
-            let alert = await AppAlert.quitApp()
-
-            let result = await alert.show()
-
-            if let suppressionButton = alert.suppressionButton,
-               suppressionButton.state == .on {
-                switch result {
-                case .alertFirstButtonReturn:
-                    self.userSettingsManager.quitReaction = .keepRunning
-                case .alertSecondButtonReturn:
-                    self.userSettingsManager.quitReaction = .quit
-                default:
-                    break
-                }
-            }
-
-            if result == .alertSecondButtonReturn {
-                self.terminate()
-            }
-
-            self.webViewAppsController.hide(.settings)
+            await self.processQuitRequest(hasVisibleWindow: hasVisibleWindow)
         }
 
         return .terminateCancel
@@ -635,34 +613,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
     }
 
     @MainActor
-    private func shouldProcessQuit() async -> Bool {
-        switch self.userSettingsManager.quitReaction {
-        case .ask:
-            self.firstExitTry = false
-        case .quit:
+    private func processQuitRequest(hasVisibleWindow: Bool) async {
+        let action = QuitPolicy.action(
+            for: self.userSettingsManager.quitReaction,
+            hasVisibleWindow: hasVisibleWindow
+        )
+        switch action {
+        case .terminateApp:
             self.terminate()
-            return false
-        case .keepRunning:
-            if self.firstExitTry {
-                self.firstExitTry = false
-                self.webViewAppsController.hide(.settings)
-                // Only swallow the first quit when an app window is actually
-                // Visible; with nothing open the first quit proceeds instead
-                // Of hiding and silently doing nothing.
-                if self.hasVisibleImportantApps() {
-                    return false
-                }
+        case .keepAppRunning:
+            self.webViewAppsController.hideSettingsWindowGroup()
+        case .presentQuitAlert:
+            await self.presentQuitAlert()
+        }
+    }
+
+    @MainActor
+    private func presentQuitAlert() async {
+        let alert = await AppAlert.quitApp()
+
+        let result = await alert.show()
+
+        if let suppressionButton = alert.suppressionButton,
+           suppressionButton.state == .on {
+            switch result {
+            case .alertFirstButtonReturn:
+                self.userSettingsManager.quitReaction = .keepRunning
+            case .alertSecondButtonReturn:
+                self.userSettingsManager.quitReaction = .quit
+            default:
+                break
             }
         }
 
-        return true
-    }
+        if result == .alertSecondButtonReturn {
+            self.terminate()
+            return
+        }
 
-    /// Whether any module window is currently visible (used to decide if the
-    /// first quit should just hide, per `quitReaction == .keepRunning`).
-    @MainActor
-    private func hasVisibleImportantApps() -> Bool {
-        self.webViewAppsController.hasAnyVisibleImportantWindow()
+        self.webViewAppsController.hideSettingsWindowGroup()
     }
 
     #if MAS

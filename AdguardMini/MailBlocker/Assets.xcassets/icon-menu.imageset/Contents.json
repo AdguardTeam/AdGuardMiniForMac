@@ -1,0 +1,17 @@
+{
+  "images": [
+    {
+      "filename": "icon.svg",
+      "idiom": "universal",
+      "scale": "1x",
+      "size": "256x256"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true
+  }
+}

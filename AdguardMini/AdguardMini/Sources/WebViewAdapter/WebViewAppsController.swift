@@ -168,18 +168,16 @@ final class WebViewAppsController: ChildWindowControlling {
         self.hosts[module]?.hide()
     }
 
-    /// Whether any of the app's own module windows is currently visible.
-    ///
-    /// Main-actor-bound because it reads `NSWindow.isVisible`, which AppKit
-    /// Confines to the main thread. The app's quit path consults this to
-    /// Decide whether the first quit should just hide the windows.
+    /// Whether any of the app's own windows, the user-rules editor included,
+    /// is currently visible.
     @MainActor
     func hasAnyVisibleImportantWindow() -> Bool {
-        // The user-rules editor is a child window kept in `childWindows`, so
-        // `host(for: .userrules)` is always nil. It is parented to settings,
-        // Which stays visible underneath it, so settings covers its visibility.
         let moduleIds: [ModuleId] = [.tray, .settings, .onboarding]
-        return moduleIds.contains { self.isModuleWindowVisible($0) }
+        if moduleIds.contains(where: { self.isModuleWindowVisible($0) }) {
+            return true
+        }
+        // The editor is separate, so settings does not hide it.
+        return self.childWindows.values.contains { $0.window.isVisible }
     }
 
     /// Whether the module's window is on screen right now.
@@ -208,6 +206,23 @@ final class WebViewAppsController: ChildWindowControlling {
     /// ``WindowId`` rather than by module.
     func childHost(for windowId: WindowId) -> WKWebViewAppHost? {
         self.childWindows[windowId]
+    }
+
+    /// Hides the visible child windows; never tears them down, so the
+    /// user-rules editor keeps its state.
+    @MainActor
+    func hideVisibleChildWindows() {
+        for host in self.childWindows.values where host.window.isVisible {
+            host.hide()
+        }
+    }
+
+    /// Hides the settings window together with its child windows, so a quit
+    /// into the background leaves no window on screen. Hosts stay alive.
+    @MainActor
+    func hideSettingsWindowGroup() {
+        self.hide(.settings)
+        self.hideVisibleChildWindows()
     }
 
     // MARK: - Idle teardown

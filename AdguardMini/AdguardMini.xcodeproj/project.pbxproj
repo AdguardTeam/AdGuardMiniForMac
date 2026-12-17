@@ -86,6 +86,7 @@
 		1678FF49300E848200D9253E /* SharedKeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1678FF48300E848200D9253E /* SharedKeychainStorage.swift */; };
 		1678FF4A300E848200D9253E /* SharedKeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1678FF48300E848200D9253E /* SharedKeychainStorage.swift */; };
 		1678FF4B300E848200D9253E /* SharedKeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1678FF48300E848200D9253E /* SharedKeychainStorage.swift */; };
+		162E77912FF2B4A100232A89 /* MailKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 162E77922FF2B4A100232A89 /* MailKit.framework */; };
 		168279C73008F8D9001486BD /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 168279C63008F8D9001486BD /* NetworkExtension.framework */; };
 		168279DD300909B6001486BD /* AdGuardMacLib in Frameworks */ = {isa = PBXBuildFile; productRef = 168279DC300909B6001486BD /* AdGuardMacLib */; };
 		168279DF30090BA5001486BD /* URLFilterExtension.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 168279C53008F8D9001486BD /* URLFilterExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -553,6 +554,7 @@
 		1675B7592EFD7490004D72B7 /* TelemetryEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryEvents.swift; sourceTree = "<group>"; };
 		1678FF48300E848200D9253E /* SharedKeychainStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedKeychainStorage.swift; sourceTree = "<group>"; };
 		168279C53008F8D9001486BD /* URLFilterExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = URLFilterExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		162E77922FF2B4A100232A89 /* MailKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MailKit.framework; path = System/Library/Frameworks/MailKit.framework; sourceTree = SDKROOT; };
 		168279C63008F8D9001486BD /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
 		169664D62E9FEB2B00E0B87E /* SafariExtension Builder */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "SafariExtension Builder"; sourceTree = BUILT_PRODUCTS_DIR; };
 		169664EE2E9FF09C00E0B87E /* adguard-extra.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "adguard-extra.js"; path = "Prepared resources/adguard-extra.js"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -678,6 +680,7 @@
 				Core/DeveloperConfigUtils.swift,
 				Core/EventBus.swift,
 				Core/KeychainManager.swift,
+				Core/Models/QuitPolicy.swift,
 				Core/Models/QuitReaction.swift,
 				Core/RestartableService.swift,
 				Filters/FilterGroupState.swift,
@@ -1141,6 +1144,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				162E77912FF2B4A100232A89 /* MailKit.framework in Frameworks */,
 				16901A8E2FFFC098007DF535 /* AdGuardMacLib in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1436,6 +1440,7 @@
 				EB843EFE2B90E975009179E0 /* Foundation.framework */,
 				EC4197B32A6FE790000F363D /* Cocoa.framework */,
 				168279C63008F8D9001486BD /* NetworkExtension.framework */,
+				162E77922FF2B4A100232A89 /* MailKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";

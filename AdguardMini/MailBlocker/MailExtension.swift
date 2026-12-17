@@ -12,13 +12,17 @@ import MailKit
 
 /// Mail extension entry point. Configures shared logger and provides
 /// the content blocker handler.
+///
+/// The members are `nonisolated` because MailKit creates the principal object
+/// and requests the blocker on an XPC queue, while `MEExtension` is declared
+/// `NS_SWIFT_UI_ACTOR` and otherwise infers main-actor isolation.
 final class MailExtension: NSObject, MEExtension {
-    override init() {
+    override nonisolated init() {
         super.init()
         LogConfig.setupSharedLogger(for: .mailBlocker)
     }
 
-    func handlerForContentBlocker() -> MEContentBlocker {
+    nonisolated func handlerForContentBlocker() -> MEContentBlocker {
         ContentBlocker.shared
     }
 }
