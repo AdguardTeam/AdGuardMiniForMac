@@ -44,6 +44,7 @@ export function Button({
     disabled,
     div,
     children,
+    type,
 }: {
     onClick?(): void;
     icon?: IconType;
@@ -64,6 +65,7 @@ export function Button({
                 aria-checked={ariaChecked}
                 aria-label={ariaLabel}
                 className={className}
+                data-button-type={type}
                 data-icon={icon}
                 role={role ?? 'button'}
                 tabIndex={0}
@@ -79,6 +81,7 @@ export function Button({
             aria-checked={ariaChecked}
             aria-label={ariaLabel}
             className={className}
+            data-button-type={type}
             data-icon={icon}
             disabled={disabled}
             role={role}
