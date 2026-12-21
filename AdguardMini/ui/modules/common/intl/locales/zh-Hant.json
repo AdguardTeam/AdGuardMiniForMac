@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "偏好設定",
     "about.use.last.verion": "您使用的是最新版本",
     "about.update.available": "版本 %version% 已發佈。<a>更新</a>",
-    "about.version.copy.notify": "應用程式版本已複製",
-    "about.libraries.copy.notify": "庫版本已複製",
     "new.version.available": "新的版本為可用的",
     "about.rights": "© 2009–%year% AdGuard 軟體有限公司。",
     "about.eula": "終端用戶授權協定",

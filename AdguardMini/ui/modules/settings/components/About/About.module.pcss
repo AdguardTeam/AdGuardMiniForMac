@@ -4,63 +4,64 @@
 */
 
 .About {
-    &_textSpace {
-        margin-bottom: var(--m-xxxs);
-        user-select: text;
-        -webkit-user-select: text;
+    &_description {
+        margin-top: var(--m-s);
+    }
+
+    /* Grows outward so the text keeps its place while the hover surface is padded. */
+    &_titleItem {
+        margin: 0 calc(-1 * var(--m-s));
+        padding: var(--m-s);
+        border-radius: var(--border-radius);
+
+        &:hover {
+            background: var(--background-main-hover);
+        }
     }
 
     &_version {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
+        width: 100%;
+        cursor: pointer;
+
+        /* Full-width row: the ring sits just inside its padding box. */
+        --focus-ring-offset: var(--focus-ring-offset-contained);
+
+        @mixin focus-ring;
+
+        &_title {
+            flex: 1 1 auto;
+        }
 
         &_copy {
-            margin-left: auto;
-            margin-top: -4px;
-        }    
+            flex: 0 0 auto;
+            /* Keeps the 24px glyph level with the 23px title line. */
+            margin-top: -1px;
+        }
     }
 
     &_libraries {
-        cursor: pointer;
-
-        @mixin focus-ring;
-    }
-
-    &_dependencies {
-        display: flex;
-        cursor: pointer;
-        margin-top: var(--m-s);
-
-        @mixin focus-ring;
-
-        &_arrow {
-            margin-left: auto;
-            transform: rotate(-90deg);
-
-            &__active {
-                margin-left: auto;
-                transform: rotate(90deg);
-            }
-        }
-
-        &_item {
-            color: var(--neutral-dark-default);
-            margin-bottom: 0;
-        }
-    }
-
-    &_description {
-        margin-top: var(--m-l);
-        margin-bottom: var(--m-m);
-    }
-
-    &_updateSection {
         margin-top: var(--m-xs);
+        /* Vertical padding of the page item the design wraps the list in. */
+        padding: var(--m-s) 0;
+
+        &_list {
+            margin-top: var(--m-xxxs);
+            color: var(--neutral-dark-default);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+    }
+
+    &_subtitle {
+        margin-top: var(--m-xs);
+        color: var(--neutral-dark-default);
     }
 
     &_update {
-        margin-bottom: var(--m-l);
-        margin-top: -16px;
+        margin-bottom: var(--m-s);
+        margin-top: 0;
         &_requestUpdate {
             display: inline;
             color: var(--accent-main-default);
@@ -79,10 +80,6 @@
                 text-decoration: none;
             }
         }
-    }
-
-    &_rights {
-        color: var(--neutral-light-default);
     }
 
     &_link {

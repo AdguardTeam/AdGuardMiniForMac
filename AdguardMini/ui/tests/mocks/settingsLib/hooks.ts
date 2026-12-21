@@ -11,6 +11,7 @@
 
 import { useCallback } from 'preact/hooks';
 
+import type { Channel, ThirdPartyDependency } from 'Apis/types';
 import { DATE_FORMAT } from 'Common/lib/date';
 import {
     NotificationContext,
@@ -25,12 +26,29 @@ import { getNotificationSomethingWentWrongText } from './utils/translate';
 export { DATE_FORMAT };
 
 /**
+ * App info sub-store as components read it: the About screen renders the
+ * fetched entity and offers the update the platform reported.
+ */
+type AppInfoStoreStub = {
+    appInfo: {
+        version: string;
+        channel: Channel;
+        dependencies: ThirdPartyDependency[];
+    };
+    newVersionAvailable: boolean | undefined;
+    availableVersion: string;
+    checkApplicationVersion(): void;
+    requestUpdate(): void;
+};
+
+/**
  * Store stub as components read it: the filters store keeps its real type, so
  * component callbacks and collection helpers infer from it; every other
  * sub-store stays loose because each test installs its own fake.
  */
 type SettingsStoreStub = {
     filters: Filters;
+    appInfo: AppInfoStoreStub;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     [key: string]: any;
 };

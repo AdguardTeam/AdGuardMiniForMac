@@ -17,6 +17,9 @@ globalThis.preactHooks = preactHooks;
 // the key itself: tests assert on keys, not on localized text.
 globalThis.translate = (key) => key;
 globalThis.cx = cx;
+// The link builder picks the TDS host from this define; a component that
+// renders a documentation link reads it at render time.
+globalThis.DEV = true;
 
 // jsdom reports no platform, and CodeMirror resolves `Mod-` against it — without
 // this, `Mod-` would mean `Ctrl-` in keyboard tests.

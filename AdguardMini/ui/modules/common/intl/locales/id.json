@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Preferensi",
     "about.use.last.verion": "Anda menggunakan versi terbaru",
     "about.update.available": "Versi %version% tersedia. <a>Perbarui</a>",
-    "about.version.copy.notify": "Versi aplikasi disalin",
-    "about.libraries.copy.notify": "Versi pustaka disalin",
     "new.version.available": "Versi baru tersedia",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

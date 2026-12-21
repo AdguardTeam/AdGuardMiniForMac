@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { observer } from 'mobx-react-lite';
+import { Fragment } from 'preact';
 import { useEffect, useState, useCallback } from 'preact/hooks';
 
 import { OpenDiagnosticsWindowRequest } from 'Apis/requests/InternalService';
@@ -10,24 +11,44 @@ import { Channel, ReleaseVariants } from 'Apis/types';
 import { buttonProps } from 'Common/lib/keyboardActivation';
 import { ADGUARD_MINI_TITLE } from 'Common/utils/consts';
 import { TDS_PARAMS, getTdsLink } from 'Common/utils/links';
-import { notifySuccess } from 'Common/utils/notifications';
 import { SettingsTitle } from 'Modules/settings/components/SettingsTitle';
 import { useSettingsStore } from 'SettingsLib/hooks';
-import { RouteName } from 'SettingsStore/modules';
+import {
+    NotificationContext,
+    NotificationsQueueIconType,
+    NotificationsQueueType,
+    RouteName,
+} from 'SettingsStore/modules';
 import theme from 'Theme';
-import { Button, ExternalLink, Icon, Layout, Text } from 'UILib';
+import { ExternalLink, Icon, Layout, Text } from 'UILib';
 
 import { SettingsItem } from '../SettingsItem/SettingsItem';
 
 import s from './About.module.pcss';
 
-import type { NotificationsQueue } from 'SettingsStore/modules';
-
 /**
- * Number of clicks on the About version text that opens the hidden
+ * Number of clicks on the About version row that opens the hidden
  * diagnostics window.
  */
 const DIAGNOSTICS_REVEAL_CLICKS = 7;
+
+/**
+ * How long the "Copied" snack of the About screen stays on screen.
+ */
+const COPIED_SNACK_LIFETIME = 3000;
+
+/**
+ * Id of the About screen's current "Copied" snack, kept at module scope so
+ * repeated copies across mounts replace the snack instead of stacking.
+ */
+const copiedSnackIdContainer: { value: string | null } = { value: null };
+
+/**
+ * Test helper: forgets the About screen's current copied snack id.
+ */
+export function __resetForTests(): void {
+    copiedSnackIdContainer.value = null;
+}
 
 const channelToText = (ch: Channel): string => {
     const texts = {
@@ -38,18 +59,6 @@ const channelToText = (ch: Channel): string => {
         [Channel.standalone_release]: 'Release',
     };
     return texts[ch];
-};
-
-/**
- * Copies text to the system clipboard and shows a success notification.
- */
-const copyToClipboardAndNotify = (
-    text: string,
-    message: string,
-    notification: NotificationsQueue,
-) => {
-    window.SystemClipboard.writeText(text);
-    notifySuccess(notification, message);
 };
 
 /**
@@ -101,18 +110,40 @@ export function AboutComponent() {
 
     const year = (new Date()).getFullYear();
 
-    const copyVersion = useCallback(() => {
-        copyToClipboardAndNotify(
-            `${ADGUARD_MINI_TITLE} ${version} ${channelToText(channel) ? `(${channelToText(channel)})` : ''}`,
-            translate('about.version.copy.notify'),
-            notification,
-        );
-    }, [version, channel, notification]);
+    const channelLabel = channelToText(channel);
+    const versionTitle = `${ADGUARD_MINI_TITLE} ${version}${channelLabel ? ` (${channelLabel})` : ''}`;
+    const versionsReport = [
+        versionTitle,
+        ...dependencies.map((dep) => `${dep.name} ${dep.version}`),
+    ].join('\n');
 
-    const copyLibraries = useCallback(() => {
-        const libraries = dependencies.map((dep) => `${dep.name} ${dep.version}`).join('\n');
-        copyToClipboardAndNotify(libraries, translate('about.libraries.copy.notify'), notification);
-    }, [dependencies, notification]);
+    const handleVersionActivate = useCallback(() => {
+        setShowDependencies((shown) => !shown);
+        window.SystemClipboard.writeText(versionsReport);
+
+        // Repeated taps replace the snack instead of stacking identical ones.
+        if (copiedSnackIdContainer.value) {
+            notification.closeNotify(copiedSnackIdContainer.value);
+        }
+
+        copiedSnackIdContainer.value = notification.notify({
+            message: translate('copied'),
+            notificationContext: NotificationContext.info,
+            type: NotificationsQueueType.success,
+            iconType: NotificationsQueueIconType.done,
+            closeable: true,
+            timeout: COPIED_SNACK_LIFETIME,
+        });
+
+        const nextCount = versionClickCount + 1;
+        setVersionClickCount(nextCount);
+        if (nextCount === DIAGNOSTICS_REVEAL_CLICKS) {
+            window.API.Execute(new OpenDiagnosticsWindowRequest()).catch((err) => {
+                // eslint-disable-next-line no-console
+                console.error('[About] OpenDiagnosticsWindow RPC failed:', err);
+            });
+        }
+    }, [versionsReport, notification, versionClickCount]);
 
     // const onClickRateUs = () => {
     //     if (isMASReleaseVariant) {
@@ -146,64 +177,39 @@ export function AboutComponent() {
                         onContainerClick={appInfo.requestUpdate}
                     />
                 )}
-                <div className={s.About_version}>
-                    {/*
-                        Deliberately not exposed to the accessibility tree (no
-                        `role`/`tabIndex`): this is a hidden debug feature that
-                        only opens the diagnostics window after repeated clicks.
-                    */}
-                    <Text
-                        className={s.About_textSpace}
-                        type="h5"
-                        onClick={() => {
-                            const nextCount = versionClickCount + 1;
-                            setVersionClickCount(nextCount);
-                            if (nextCount === DIAGNOSTICS_REVEAL_CLICKS) {
-                                window.API.Execute(new OpenDiagnosticsWindowRequest()).catch((err) => {
-                                    // eslint-disable-next-line no-console
-                                    console.error('[About] OpenDiagnosticsWindow RPC failed:', err);
-                                });
-                            }
-                        }}
-                    >
-                        {ADGUARD_MINI_TITLE}
-                        {' '}
-                        {version}
-                        {' '}
-                        {channelToText(channel) ? `(${channelToText(channel)})` : ''}
-                    </Text>
-                    <Button
-                        className={cx(theme.button.greenIcon, s.About_version_copy)}
-                        icon="copy"
-                        type="icon"
-                        onClick={copyVersion}
-                    />
-                </div>
-                {releaseVariant === ReleaseVariants.standAlone && !newVersionAvailable && (
-                    <Text className={s.About_updateSection} type="t1" div>{translate('about.use.last.verion')}</Text>
-                )}
-                <Text className={s.About_rights} type="t1">{translate('about.rights', { year })}</Text>
-                <div
-                    className={s.About_dependencies}
-                    {...buttonProps(() => setShowDependencies(!showDependencies))}
-                >
-                    <Text className={s.About_textSpace} type="t1">{translate('about.dependencies')}</Text>
-                    <Icon className={showDependencies ? s.About_dependencies_arrow__active : s.About_dependencies_arrow} icon="arrow_left" />
-                </div>
-                {showDependencies && (
+                <div className={s.About_titleItem}>
                     <div
-                        className={s.About_libraries}
-                        {...buttonProps(copyLibraries)}
+                        aria-expanded={showDependencies}
+                        className={s.About_version}
+                        {...buttonProps(handleVersionActivate)}
                     >
-                        {dependencies.map((dep) => (
-                            <Text key={dep.name} className={cx(s.About_textSpace, s.About_dependencies_item)} type="t1">
-                                {dep.name}
-                                {' '}
-                                {dep.version}
-                            </Text>
-                        ))}
+                        <Text className={s.About_version_title} type="h5">{versionTitle}</Text>
+                        <Icon
+                            className={cx(theme.button.greenIcon, s.About_version_copy)}
+                            icon="copy"
+                            ariaHidden
+                        />
                     </div>
-                )}
+                    {showDependencies && (
+                        <div className={s.About_libraries}>
+                            <Text type="t1">{translate('about.dependencies')}</Text>
+                            <Text className={s.About_libraries_list} type="t2">
+                                {dependencies.map((dep, index) => (
+                                    <Fragment key={dep.name}>
+                                        {index > 0 && <br />}
+                                        {`${dep.name} ${dep.version}`}
+                                    </Fragment>
+                                ))}
+                            </Text>
+                        </div>
+                    )}
+                    <div className={s.About_subtitle}>
+                        {releaseVariant === ReleaseVariants.standAlone && !newVersionAvailable && (
+                            <Text type="t1">{translate('about.use.last.verion')}</Text>
+                        )}
+                        <Text type="t1">{translate('about.rights', { year })}</Text>
+                    </div>
+                </div>
             </div>
             <div className={cx(theme.layout.content, theme.layout.bottomPadding)}>
                 {LINKS.map(({ label, href }) => (

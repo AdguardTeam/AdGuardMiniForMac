@@ -15,7 +15,7 @@
 
 type ThemeStub = {
     typo: Record<string, string | undefined>;
-    layout: { content: string };
+    layout: { content: string; bottomPadding: string };
     button: {
         greenSubmit: string;
         redSubmit: string;
@@ -37,7 +37,7 @@ declare global {
 /** Theme token stand-ins; only the tokens read in tests need values. */
 const theme: ThemeStub = {
     typo: {},
-    layout: { content: 'content' },
+    layout: { content: 'content', bottomPadding: 'bottomPadding' },
     button: {
         greenSubmit: 'greenSubmit',
         redSubmit: 'redSubmit',

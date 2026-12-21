@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "首选项",
     "about.use.last.verion": "您使用的是最新版本",
     "about.update.available": "版本 %version% 已发布。<a>更新</a>",
-    "about.version.copy.notify": "应用版本已复制",
-    "about.libraries.copy.notify": "库版本已复制",
     "new.version.available": "有新版本可用",
     "about.rights": "© 2009–%year% Adguard 软件有限公司。",
     "about.eula": "最终用户许可协议",

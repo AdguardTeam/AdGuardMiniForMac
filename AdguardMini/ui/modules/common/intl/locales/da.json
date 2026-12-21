@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Præferencer",
     "about.use.last.verion": "Den seneste version benyttes",
     "about.update.available": "Version %version% er tilgængelig. <a>Opdatér</a>",
-    "about.version.copy.notify": "App-version kopieret",
-    "about.libraries.copy.notify": "Biblioteksversioner kopieret",
     "new.version.available": "Ny version er tilgængelig",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Προτιμήσεις",
     "about.use.last.verion": "Χρησιμοποιείτε την πιο πρόσφατη έκδοση",
     "about.update.available": "Η έκδοση %version% είναι διαθέσιμη. <a>Ενημέρωση</a>",
-    "about.version.copy.notify": "Η έκδοση της εφαρμογής αντιγράφηκε",
-    "about.libraries.copy.notify": "Οι εκδόσεις βιβλιοθηκών αντιγράφηκαν",
     "new.version.available": "Μια νέα έκδοση είναι διαθέσιμη",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

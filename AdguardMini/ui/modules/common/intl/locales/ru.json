@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Настройки",
     "about.use.last.verion": "Вы используете последнюю версию",
     "about.update.available": "Доступна версия %version%. <a>Обновить</a>",
-    "about.version.copy.notify": "Версия приложения скопирована",
-    "about.libraries.copy.notify": "Версии библиотек скопированы",
     "new.version.available": "Доступна новая версия",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "Лицензионное соглашение",

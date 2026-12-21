@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Asetukset",
     "about.use.last.verion": "Käytät sovelluksen viimeisintä versiota",
     "about.update.available": "Versio %version% on saatavilla. <a>Päivitä</a>",
-    "about.version.copy.notify": "Sovellusversio kopioitu",
-    "about.libraries.copy.notify": "Kirjastojen versiot kopioitu",
     "new.version.available": "Uusi versio on saatavilla",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

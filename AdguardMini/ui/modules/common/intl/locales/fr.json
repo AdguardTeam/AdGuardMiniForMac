@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Préférences",
     "about.use.last.verion": "Vous utilisez la version la plus récente",
     "about.update.available": "La version %version% est disponible. <a>Mettre à jour</a>",
-    "about.version.copy.notify": "Version de l'application copiée",
-    "about.libraries.copy.notify": "Versions des bibliothèques copiées",
     "new.version.available": "Une nouvelle version est disponible",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "CLUF",

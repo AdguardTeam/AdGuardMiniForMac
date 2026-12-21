@@ -21,7 +21,7 @@ export {
 /**
  * Minimal route enum covering the members the compiled components reference
  * (`FiltersCallbackServiceInternal.OnCustomFiltersSubscribe`, the context
- * menu's report-problem action).
+ * menu's report-problem action, the About screen's documentation links).
  */
 export enum RouteName {
     filters = 'filters',
@@ -30,6 +30,7 @@ export enum RouteName {
     safari_extensions = 'safari_extensions',
     settings = 'settings',
     language_specific = 'language_specific',
+    about = 'about',
 }
 
 /**

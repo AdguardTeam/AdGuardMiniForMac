@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "העדפות",
     "about.use.last.verion": "אתה משתמש בגרסה האחרונה",
     "about.update.available": "גרסה %version% זמינה. <a>עדכון</a>",
-    "about.version.copy.notify": "גרסת האפליקציה הועתקה",
-    "about.libraries.copy.notify": "גרסאות ספריות הועתקו",
     "new.version.available": "גרסה חדשה זמינה",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

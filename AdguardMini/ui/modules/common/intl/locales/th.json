@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "การกำหนดค่า",
     "about.use.last.verion": "คุณกำลังใช้เวอร์ชันล่าสุด",
     "about.update.available": "มีเวอร์ชัน %version% ให้ใช้งาน <a>อัปเดต</a>",
-    "about.version.copy.notify": "คัดลอกเวอร์ชันแอปแล้ว",
-    "about.libraries.copy.notify": "คัดลอกเวอร์ชันไลบรารีแล้ว",
     "new.version.available": "มีรุ่นใหม่พร้อมใช้งาน",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

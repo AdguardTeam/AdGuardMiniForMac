@@ -253,10 +253,11 @@ adguard-mini/
   `ts-lint` CI lane runs both.
 - **Component tests (Vitest)**: tests that render Preact components rely on the
   global setup in `vitest.setup.mjs` — it defines the bundler-injected globals
-  (`translate`, `cx`, `tx`), the `preactHooks` global and `navigator.platform`,
-  and `environmentOptions.jsdom.html` provides the `#app`/`#notify`/`#tooltip`
-  mount points. `Theme`, `UILib`, `react`/`react-dom` resolve through
-  `vitest.config.mjs`: the stores/theme/ui-lib mocks in `AdguardMini/ui/tests/mocks/`
+  (`translate`, `cx`, `tx`, `DEV`), the `preactHooks` global and
+  `navigator.platform`, and `environmentOptions.jsdom.html` provides the
+  `#app`/`#notify`/`#tooltip` mount points. `Theme`, `UILib`,
+  `react`/`react-dom` resolve through `vitest.config.mjs`: the
+  stores/theme/ui-lib mocks in `AdguardMini/ui/tests/mocks/`
   and `preact/compat`, as in the production bundle. Stylesheets are processed
   by the real PostCSS chain (`postcss-mixins` + `postcss-nested`) and read back
   as authored class names (`classNameStrategy: 'non-scoped'`).

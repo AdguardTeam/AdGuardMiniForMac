@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Beállítások",
     "about.use.last.verion": "A legújabb verziót használod",
     "about.update.available": "Elérhető a %version% verzió. <a>Frissítés</a>",
-    "about.version.copy.notify": "Az alkalmazás verziója másolva",
-    "about.libraries.copy.notify": "Könyvtárverziók kimásolva",
     "new.version.available": "Új verzió érhető el",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

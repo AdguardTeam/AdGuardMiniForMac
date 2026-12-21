@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Preferenze",
     "about.use.last.verion": "Stai usando la versione più recente",
     "about.update.available": "Versione %version% è disponibile. <a>Aggiorna</a>",
-    "about.version.copy.notify": "Versione dell'app copiata",
-    "about.libraries.copy.notify": "Versioni delle librerie copiate",
     "new.version.available": "Una nuova versione è disponibile",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "EULA",

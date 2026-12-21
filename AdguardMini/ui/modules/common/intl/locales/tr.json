@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Tercihler",
     "about.use.last.verion": "En son sürümü kullanıyorsunuz",
     "about.update.available": "Sürüm %version% mevcut. <a>Güncelle</a>",
-    "about.version.copy.notify": "Uygulama sürümü kopyalandı",
-    "about.libraries.copy.notify": "Kütüphane sürümleri kopyalandı",
     "new.version.available": "Yeni bir sürüm mevcut",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "SKLS",

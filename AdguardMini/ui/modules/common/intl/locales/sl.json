@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "Nastavitve",
     "about.use.last.verion": "Uporabljate najnovejšo različico",
     "about.update.available": "Na voljo je različica %version%. <a>Posodobi</a>",
-    "about.version.copy.notify": "Kopiranje različice aplikacije",
-    "about.libraries.copy.notify": "Različice knjižnic kopirane",
     "new.version.available": "Na voljo je nova različica",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "Licenčna pogodba za končnega uporabnika",

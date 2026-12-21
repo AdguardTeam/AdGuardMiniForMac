@@ -85,8 +85,6 @@
     "menu.delimiter.preferences": "設定",
     "about.use.last.verion": "最新バージョンを使用中です。",
     "about.update.available": "バージョン %version% が利用可能です。<a>アップデートする</a>",
-    "about.version.copy.notify": "アプリのバージョン情報をコピーしました",
-    "about.libraries.copy.notify": "ライブラリのバージョン一覧をコピーしました",
     "new.version.available": "新バージョンが利用可能です",
     "about.rights": "© 2009–%year% Adguard Software Ltd.",
     "about.eula": "利用許諾契約(EULA)",
