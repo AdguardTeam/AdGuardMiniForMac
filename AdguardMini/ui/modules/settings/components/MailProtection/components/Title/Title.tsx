@@ -17,6 +17,10 @@ import s from './Title.module.pcss';
  */
 type TitleProps = {
     /**
+     * Whether the "Enable AdGuard in Apple Mail" dialog is on screen.
+     */
+    isOnboardingDialogOpen: boolean;
+    /**
      * Called on the first enable attempt, to show the Apple Mail extension
      * onboarding dialog.
      */
@@ -26,7 +30,7 @@ type TitleProps = {
 /**
  * Apple Mail tracking protection title component for settings module
  */
-function TitleComponent({ onShowOnboarding }: TitleProps) {
+function TitleComponent({ isOnboardingDialogOpen, onShowOnboarding }: TitleProps) {
     const { advancedBlocking } = useSettingsStore();
     const { mailProtectionNew } = advancedBlocking;
 
@@ -34,7 +38,12 @@ function TitleComponent({ onShowOnboarding }: TitleProps) {
 
     return (
         <SettingsTitle
-            controls={<ProtectionSwitch onShowOnboarding={onShowOnboarding} />}
+            controls={(
+                <ProtectionSwitch
+                    isOnboardingDialogOpen={isOnboardingDialogOpen}
+                    onShowOnboarding={onShowOnboarding}
+                />
+            )}
             description={translate('advanced.blocking.mail.tracking.protection.desc')}
             newLabel={mailProtectionNew}
             title={translate('advanced.blocking.mail.tracking.protection')}
