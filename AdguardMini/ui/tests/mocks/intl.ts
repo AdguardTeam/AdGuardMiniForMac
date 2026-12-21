@@ -11,6 +11,8 @@
  * `Intl` here.
  */
 
+import type { TranslatorShortcut } from '../../packages/webview-utils-kit/vendor/i18n';
+
 // The real `Intl` module declares the ambient `translate` global (its
 // `declare global { const translate: TranslatorShortcut }` block). The
 // callback `*Internal` services call `translate(...)` at runtime, so the
@@ -18,12 +20,15 @@
 // assignment below is legal.
 declare global {
     // eslint-disable-next-line no-var
-    var translate: (key: string, params?: Record<string, unknown>) => string;
+    var translate: TranslatorShortcut;
 }
 
 // Install the runtime `translate` used by the callback internals
 // (e.g. `SettingsCallbackServiceInternal.OnImportStateChange`).
-globalThis.translate = (key: string) => key;
+globalThis.translate = Object.assign(
+    (key: string) => key,
+    { plural: (key: string) => key },
+);
 
 /** No-op stand-in for the real `updateLanguage`. */
 export function updateLanguage(_language: string) {

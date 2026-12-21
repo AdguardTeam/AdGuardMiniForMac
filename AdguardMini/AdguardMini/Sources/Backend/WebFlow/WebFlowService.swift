@@ -121,6 +121,10 @@ extension WebFlowServiceImpl: WebFlowService {
     }
 
     func bindLicense(licenseKey: String, from screen: String) async throws -> WebActivateResult {
+        guard !licenseKey.isEmpty else {
+            throw WebFlowServiceError.emptyLicenseKey
+        }
+
         let backend = BackendFactory.make(appId: await self.productInfo.applicationId)
         guard let url = backend.bindURL(licenseKey: licenseKey, from: screen, returnUrl: Constants.redirectUrl) else {
             throw WebFlowServiceError.cantCreateUrl

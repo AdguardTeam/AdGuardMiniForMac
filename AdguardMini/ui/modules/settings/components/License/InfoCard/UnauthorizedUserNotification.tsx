@@ -6,7 +6,7 @@ import { observer } from 'mobx-react-lite';
 
 import { Subscription } from 'Apis/types';
 import { provideTrialDaysParam } from 'Common/utils/translate';
-import { SettingsEvent } from 'Modules/settings/store/modules';
+import { SettingsEvent } from 'Modules/settings/store/modules/SettingsTelemetry';
 import { useSettingsStore } from 'SettingsLib/hooks';
 import theme from 'Theme';
 import { Button, Text } from 'UILib';
@@ -164,8 +164,8 @@ function UnauthorizedUserNotificationComponent() {
                 account.requestWebSubscription(Subscription.trial);
                 break;
             case NotificationType.isStandaloneFreewareWithoutTrial:
-                account.requestBindLicense();
-                telemetry.trackEvent(SettingsEvent.BindLicenseClick);
+                account.requestLoginOrActivate();
+                telemetry.trackEvent(SettingsEvent.LogInClick);
                 break;
         }
     };
