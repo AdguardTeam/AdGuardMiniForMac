@@ -7,7 +7,7 @@ import { closeSearchPanel, openSearchPanel, searchKeymap } from '@codemirror/sea
 import { EditorState, Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
 
-import { enterLineNumber, isCommentLine, setEnterLine, toggleBreakpoint } from './breakpoints';
+import { enterLineNumber, isCommentLine, setEnterLine, toggleBreakpointAt } from './breakpoints';
 import { copyRuleLines, deleteRuleLines, moveRuleLines } from './lineCommands';
 
 import type { Extension, TransactionSpec } from '@codemirror/state';
@@ -62,14 +62,13 @@ export function insertEnterLine(view: EditorView): boolean {
  * there.
  *
  * @param view The editor view.
- * @param onToggle Invoked after the marker was toggled.
  * @returns True when the key was handled.
  */
-export function toggleMarkerLine(view: EditorView, onToggle?: () => void): boolean {
-    const line = view.state.doc.lineAt(view.state.selection.main.head);
+export function toggleMarkerLine(view: EditorView): boolean {
+    const { state } = view;
+    const line = state.doc.lineAt(state.selection.main.head);
     if (!isCommentLine(line.text)) {
-        view.dispatch({ effects: toggleBreakpoint.of(line.from) });
-        onToggle?.();
+        view.dispatch({ effects: toggleBreakpointAt(state, line.from) });
     }
     return true;
 }
@@ -129,10 +128,9 @@ export function searchPhrases(): { [phrase: string]: string } {
  * and `Mod-/` marker toggle, the localized search phrases and keymap, and
  * the marker-aware line commands.
  *
- * @param options Marker toggle callback, invoked after a marker was toggled.
  * @returns The extensions to add to the editor.
  */
-export function editorExtensions(options: { onToggle(): void }): Extension[] {
+export function editorExtensions(): Extension[] {
     return [
         // A new line created with `Enter` becomes enabled automatically once
         // it gains content (v1 semantics). The default binding only inserts
@@ -142,7 +140,7 @@ export function editorExtensions(options: { onToggle(): void }): Extension[] {
         // `Mod-/` toggles the enabled marker of the current line (v1
         // semantics). The rules-editor binds the same key to marker toggle +
         // comment insertion; this higher-precedence binding shadows it.
-        Prec.high(keymap.of([{ key: 'Mod-/', run: (view) => toggleMarkerLine(view, options.onToggle) }])),
+        Prec.high(keymap.of([{ key: 'Mod-/', run: toggleMarkerLine }])),
         // CodeMirror ships the search panel with English strings; register
         // the localized ones.
         EditorState.phrases.of(searchPhrases()),

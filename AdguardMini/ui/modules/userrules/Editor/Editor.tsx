@@ -101,7 +101,8 @@ function EditorComponent({
     /**
      * Marks the editor dirty and refreshes the working set after a marker
      * toggle. A marker toggle changes no text, so the library's `onChange`
-     * (which fires only for document changes) never sees it.
+     * (which fires only for document changes) never sees it; the same holds
+     * for a toggle replayed by undo or redo.
      */
     const onMarkerToggle = () => {
         setIsDirty(true);
@@ -168,7 +169,7 @@ function EditorComponent({
                         // The keymaps, localized phrases and line commands
                         // restoring the v1 behaviors the rules-editor v2
                         // dropped (`lib/editorExtensions`).
-                        ...editorExtensions({ onToggle: onMarkerToggle }),
+                        ...editorExtensions(),
                         syntaxHighlighting(highlightStyle),
                         // Rule autocompletion; the locale is read on every render.
                         rulesAutocompletion({

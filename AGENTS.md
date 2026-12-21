@@ -1567,16 +1567,32 @@ humans and AI agents that consume project documentation.
     `invertedEffects` provider restores them when a change is undone: it
     MUST report only the markers a change actually loses — dropped, or
     merged into the line above — or the reverse permutation, never a full
-    snapshot. A snapshot both reverts marker toggles made after the edit
-    when the edit is undone and accumulates one full marker set per
-    keystroke in the history.
+    snapshot, which accumulates one full marker set per transaction in the
+    history. A marker toggle MUST be a history event of its own: the same
+    provider reports its inverse, and the module resyncs the working set
+    from the toggle effect, because an effect-only transaction fires no
+    document-change listener. Every marker effect history stores — a toggle,
+    a line-number enable/disable, or a permutation — MUST carry the marker
+    generation it was made in, and the `setEditorValue` re-seed MUST advance
+    that generation through `loadBreakpoints`: the re-seed replaces the
+    document without recording history, so an event recorded for the
+    replaced rules would otherwise be replayed onto the loaded set and
+    change whichever rules now occupy the recorded line numbers. The field
+    MUST drop an effect whose generation does not match. The `onToggle`
+    report MUST come from the number of toggles the field applied, not from
+    the effect being present in the transaction, so a discarded toggle
+    reports nothing.
 
     **Rationale**: Positional mapping left markers on the line number instead
     of the rule, so a moved, copied or deleted rule silently changed its
-    enabled state; only the explicit line-number payload keeps the enabled
-    flags with the rules the user enabled, only a relative inverse keeps the
-    toggles the user made after the command, and only an isolated history
-    event keeps those line numbers tied to the document they describe.
+    enabled state; an explicit line-number payload keeps the enabled flags
+    with the rules the user enabled, a relative inverse keeps the undo tied
+    to the change rather than to a snapshot of every marker, and an isolated
+    history event keeps those line numbers tied to the document they
+    describe. Without the toggle inverse a toggle never becomes a history
+    event, so `Cmd-Z` after disabling a rule undoes an earlier edit instead.
+    The generation is what keeps a marker event tied to the document it
+    describes when the history was loaded for another one.
 
 22. **Localizing library UI (TS)**: A third-party widget that renders its own
     UI MUST be localized through that library's own mechanism, with the

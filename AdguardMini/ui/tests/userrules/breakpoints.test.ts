@@ -9,6 +9,7 @@ import { deleteCharBackward, history, redo, undo } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 
 import {
+    breakpointGeneration,
     breakpointState,
     computeNewDoc,
     enableBreakpoints,
@@ -20,7 +21,7 @@ import {
     replaceBreakpoints,
     rulesFromState,
     setEnterLine,
-    toggleBreakpoint,
+    toggleBreakpointAt,
 } from '../../modules/userrules/lib/breakpoints';
 
 import type { Transaction } from '@codemirror/state';
@@ -55,17 +56,17 @@ test('isCommentLine classifies comments', () => {
     assert.equal(isCommentLine('@@||example.com^$important'), false);
 });
 
-test('toggleBreakpoint toggles a line marker', () => {
+test('toggleBreakpointAt toggles a line marker', () => {
     const state = EditorState.create({
         doc: '||a.com^\n||b.com^\n! note',
         extensions: [breakpointState()],
     });
 
-    const toggled = state.update({ effects: [toggleBreakpoint.of(0)] }).state;
+    const toggled = state.update({ effects: [toggleBreakpointAt(state, 0)] }).state;
     assert.deepEqual(enabledRuleLines(toggled), [1]);
     assert.equal(isBreakpointAt(toggled, 0), true);
 
-    const untoggled = toggled.update({ effects: [toggleBreakpoint.of(0)] }).state;
+    const untoggled = toggled.update({ effects: [toggleBreakpointAt(toggled, 0)] }).state;
     assert.deepEqual(enabledRuleLines(untoggled), []);
 });
 
@@ -75,7 +76,7 @@ test('rulesFromState reports enabled flags per line', () => {
     const state = EditorState.create({ doc, extensions: [breakpointState()] });
 
     const withMarkers = state.update({
-        effects: [toggleBreakpoint.of(0), toggleBreakpoint.of(16)],
+        effects: [toggleBreakpointAt(state, 0), toggleBreakpointAt(state, 16)],
     }).state;
 
     assert.deepEqual(rulesFromState(withMarkers), [
@@ -90,7 +91,7 @@ test('markers survive document edits that do not touch their lines', () => {
         doc: '||a.com^\n||b.com^\n||c.com^',
         extensions: [breakpointState()],
     });
-    const withMarker = state.update({ effects: [toggleBreakpoint.of(9)] }).state;
+    const withMarker = state.update({ effects: [toggleBreakpointAt(state, 9)] }).state;
 
     // Insert a line above; the marker must map to the same logical line
     // (line 2 becomes line 3).
@@ -138,7 +139,7 @@ test('a marker follows its rule when a line break is inserted above it', () => {
         doc: '||a.com^\n||b.com^',
         extensions: [breakpointState()],
     });
-    const marked = state.update({ effects: [toggleBreakpoint.of(0)] }).state;
+    const marked = state.update({ effects: [toggleBreakpointAt(state, 0)] }).state;
 
     const split = marked.update({ changes: { from: 0, insert: '\n' } }).state;
 
@@ -151,7 +152,7 @@ test('a marker follows its rule when a block is pasted before it', () => {
         doc: '||a.com^\n||b.com^',
         extensions: [breakpointState()],
     });
-    const marked = state.update({ effects: [toggleBreakpoint.of(0)] }).state;
+    const marked = state.update({ effects: [toggleBreakpointAt(state, 0)] }).state;
 
     const pasted = marked.update({ changes: { from: 0, insert: '! one\n! two\n' } }).state;
 
@@ -164,7 +165,7 @@ test('deleting a rule line drops its marker', () => {
         doc: '||a.com^\n||b.com^',
         extensions: [breakpointState()],
     });
-    const marked = state.update({ effects: [toggleBreakpoint.of(0)] }).state;
+    const marked = state.update({ effects: [toggleBreakpointAt(state, 0)] }).state;
 
     const deleted = marked.update({
         changes: { from: 0, to: state.doc.line(1).to + 1 },
@@ -180,11 +181,15 @@ test('enableBreakpoints adds markers idempotently', () => {
         extensions: [breakpointState()],
     });
 
-    const enabled = state.update({ effects: [enableBreakpoints.of([1, 2])] }).state;
+    const enabled = state.update({
+        effects: [enableBreakpoints.of({ lines: [1, 2], generation: breakpointGeneration(state) })],
+    }).state;
     assert.deepEqual(enabledRuleLines(enabled), [1, 2]);
 
     // Replaying the same effect must not toggle the already-enabled lines off.
-    const again = enabled.update({ effects: [enableBreakpoints.of([1, 2])] }).state;
+    const again = enabled.update({
+        effects: [enableBreakpoints.of({ lines: [1, 2], generation: breakpointGeneration(enabled) })],
+    }).state;
     assert.deepEqual(enabledRuleLines(again), [1, 2]);
 });
 
@@ -193,7 +198,7 @@ test('chained permutations are applied in order', () => {
         doc: '||a.com^\n||b.com^\n||c.com^',
         extensions: [breakpointState()],
     });
-    const marked = state.update({ effects: [toggleBreakpoint.of(0)] }).state;
+    const marked = state.update({ effects: [toggleBreakpointAt(state, 0)] }).state;
     const swap = (first: number, second: number) => (lines: number[]): number[] => lines.map((line) => {
         if (line === first) {
             return second;
@@ -202,10 +207,11 @@ test('chained permutations are applied in order', () => {
     });
 
     // Two permutations in one transaction: line 1 -> 2 -> 3.
+    const generation = breakpointGeneration(marked);
     const moved = marked.update({
         effects: [
-            permuteBreakpoints.of({ map: swap(1, 2), invert: swap(1, 2) }),
-            permuteBreakpoints.of({ map: swap(2, 3), invert: swap(2, 3) }),
+            permuteBreakpoints.of({ map: swap(1, 2), invert: swap(1, 2), generation }),
+            permuteBreakpoints.of({ map: swap(2, 3), invert: swap(2, 3), generation }),
         ],
     }).state;
 
@@ -352,7 +358,7 @@ test('Enter at the start of an enabled rule keeps it enabled', () => {
         doc: '||a.com^',
         extensions: [breakpointState()],
     });
-    const marked = state.update({ effects: [toggleBreakpoint.of(0)] }).state;
+    const marked = state.update({ effects: [toggleBreakpointAt(state, 0)] }).state;
 
     // The rule moves to line 2; the created empty line above it is pending,
     // so the rule keeps its own marker without being re-enabled by the
@@ -431,7 +437,24 @@ test('deleting the Enter line before it gains content drops the pending state', 
     assert.deepEqual(enabledRuleLines(typed), []);
 });
 
-test('undo of a text edit keeps toggles made after it', () => {
+test('undo of a marker toggle restores it and redo applies it again', () => {
+    const state = EditorState.create({
+        doc: '||a.com^\n||b.com^',
+        extensions: [breakpointState(), history()],
+    });
+    const toggled = state.update({ effects: [toggleBreakpointAt(state, state.doc.line(2).from)] }).state;
+    assert.deepEqual(enabledRuleLines(toggled), [2]);
+
+    const undone = runCommand(toggled, undo);
+    assert.equal(undone.doc.toString(), '||a.com^\n||b.com^');
+    assert.deepEqual(enabledRuleLines(undone), []);
+
+    const redone = runCommand(undone, redo);
+    assert.equal(redone.doc.toString(), '||a.com^\n||b.com^');
+    assert.deepEqual(enabledRuleLines(redone), [2]);
+});
+
+test('a marker toggle is its own undo step after a text edit', () => {
     const state = EditorState.create({
         doc: '||a.com^\n||b.com^',
         extensions: [breakpointState(), history()],
@@ -440,13 +463,17 @@ test('undo of a text edit keeps toggles made after it', () => {
         changes: { from: 0, insert: '!' },
         userEvent: 'input.type',
     }).state;
-    const toggled = typed.update({ effects: [toggleBreakpoint.of(typed.doc.line(2).from)] }).state;
+    const toggled = typed.update({ effects: [toggleBreakpointAt(typed, typed.doc.line(2).from)] }).state;
     assert.deepEqual(enabledRuleLines(toggled), [2]);
 
-    const undone = runCommand(toggled, undo);
-    assert.equal(undone.doc.toString(), '||a.com^\n||b.com^');
-    // The toggle is not part of history: undoing the edit must not revert it.
-    assert.deepEqual(enabledRuleLines(undone), [2]);
+    // A toggle is its own history event, so the first undo reverts only it.
+    const toggleUndone = runCommand(toggled, undo);
+    assert.equal(toggleUndone.doc.toString(), '!||a.com^\n||b.com^');
+    assert.deepEqual(enabledRuleLines(toggleUndone), []);
+
+    const editUndone = runCommand(toggleUndone, undo);
+    assert.equal(editUndone.doc.toString(), '||a.com^\n||b.com^');
+    assert.deepEqual(enabledRuleLines(editUndone), []);
 });
 
 test('undo of a Backspace that merged an enabled rule into the line above', () => {

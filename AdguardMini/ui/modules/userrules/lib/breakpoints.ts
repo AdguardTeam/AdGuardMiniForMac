@@ -5,10 +5,9 @@
 import { findCosmeticRuleMarker } from '@adg/rules-builder';
 import { invertedEffects } from '@codemirror/commands';
 import { MapMode, RangeSet, StateEffect, StateField, Transaction } from '@codemirror/state';
-import { gutter, GutterMarker } from '@codemirror/view';
+import { EditorView, gutter, GutterMarker } from '@codemirror/view';
 
 import type { EditorState, Extension, Text } from '@codemirror/state';
-import type { EditorView } from '@codemirror/view';
 
 /**
  * Default gutter marker color when no custom color is provided.
@@ -63,10 +62,39 @@ class BreakpointMarker extends GutterMarker {
 }
 
 /**
+ * Target of {@link toggleBreakpoint}: the line-start offset of the toggled
+ * rule together with the marker generation the toggle belongs to.
+ */
+type BreakpointToggle = {
+    /** Line-start offset in the document the toggle was made in. */
+    pos: number;
+    /** Marker generation the toggle was made in. */
+    generation: number;
+};
+
+/**
  * Effect that toggles the enabled marker for the line at the given document
  * position (the line's start offset).
+ *
+ * The payload carries the marker generation the toggle was made in. History
+ * replays an effect through its identity `map`, and the editor is re-seeded
+ * by a transaction the history does not record (`setEditorValue`), so
+ * without the generation a toggle recorded before the reload would be
+ * replayed against the newly loaded rules and switch whichever rule now
+ * occupies that offset.
  */
-export const toggleBreakpoint = StateEffect.define<number>();
+export const toggleBreakpoint = StateEffect.define<BreakpointToggle>();
+
+/**
+ * Effect that loads the markers of a freshly loaded rule set into the given
+ * 1-based line numbers and starts a new marker generation, which invalidates
+ * the toggles recorded for the rules the document held before.
+ *
+ * Only the `setEditorValue` re-seed dispatches it: the reload replaces the
+ * whole document, so no marker event from the previous rules applies to the
+ * loaded ones.
+ */
+export const loadBreakpoints = StateEffect.define<number[]>();
 
 /**
  * Effect that replaces the enabled markers with the given 1-based rule line
@@ -74,24 +102,45 @@ export const toggleBreakpoint = StateEffect.define<number>();
  * commands (`lib/lineCommands`) know which rules end up where without
  * knowing the offsets the change produced, and the field resolves them
  * against the transaction's own document.
+ *
+ * The `setEditorValue` re-seed uses {@link loadBreakpoints} instead, which
+ * also starts a new marker generation.
  */
 export const replaceBreakpoints = StateEffect.define<number[]>();
+
+/**
+ * Target of {@link enableBreakpoints} and {@link disableBreakpoints}: 1-based
+ * rule line numbers together with the marker generation the effect belongs
+ * to.
+ */
+type BreakpointLines = {
+    /** 1-based rule line numbers to enable or disable. */
+    lines: number[];
+    /** Marker generation the effect was made in. */
+    generation: number;
+};
 
 /**
  * Effect that enables the given 1-based rule line numbers, leaving every
  * other marker in place. Unlike {@link toggleBreakpoint} it is idempotent,
  * so it can be replayed safely by history inversion and by the automatic
  * enable paths (a new `Enter` line, a paste).
+ *
+ * The payload carries the marker generation the effect was made in, so a
+ * replay after the rules were re-seeded can be dropped.
  */
-export const enableBreakpoints = StateEffect.define<number[]>();
+export const enableBreakpoints = StateEffect.define<BreakpointLines>();
 
 /**
  * Effect that disables the given 1-based rule line numbers, leaving every
  * other marker in place. The inverse of {@link enableBreakpoints}: history
  * uses it to undo a line merge that carried a marker onto the line above,
  * which had no marker of its own.
+ *
+ * The payload carries the marker generation the effect was made in, so a
+ * replay after the rules were re-seeded can be dropped.
  */
-export const disableBreakpoints = StateEffect.define<number[]>();
+export const disableBreakpoints = StateEffect.define<BreakpointLines>();
 
 /**
  * A line-number permutation of the enabled markers together with its
@@ -104,6 +153,8 @@ type BreakpointPermutation = {
     map(lines: number[]): number[];
     /** Maps line numbers after the change back to line numbers before it. */
     invert(lines: number[]): number[];
+    /** Marker generation the permutation was made in. */
+    generation: number;
 };
 
 /**
@@ -112,8 +163,8 @@ type BreakpointPermutation = {
  *
  * Unlike {@link replaceBreakpoints}, the effect carries its own inverse:
  * history replays the reverse permutation on undo against the markers
- * present at that moment, so flags toggled after the command survive the
- * undo.
+ * present at that moment. The generation it was made in travels with the
+ * inverse, so a replay after the rules were re-seeded can be dropped.
  */
 export const permuteBreakpoints = StateEffect.define<BreakpointPermutation>();
 
@@ -125,30 +176,42 @@ export const permuteBreakpoints = StateEffect.define<BreakpointPermutation>();
 export const setEnterLine = StateEffect.define<number | null>();
 
 /**
- * Value of the marker field: the enabled-rule markers plus the pending
- * `Enter` line they are updated with.
+ * Value of the marker field: the enabled-rule markers, the pending `Enter`
+ * line they are updated with, and the bookkeeping the marker history needs.
  */
 type BreakpointState = {
     /** Enabled-rule markers. */
     markers: RangeSet<GutterMarker>;
     /** 1-based line created by `Enter` awaiting content, or `null`. */
     enterLine: number | null;
+    /** Generation of the loaded rule set, advanced by `loadBreakpoints`. */
+    generation: number;
+    /** Number of toggles applied, the ones replayed by history included. */
+    appliedToggles: number;
 };
 
 /**
  * State field holding the enabled-rule markers and the pending `Enter` line.
  */
 const breakpointField = StateField.define<BreakpointState>({
-    create: () => ({ markers: RangeSet.empty, enterLine: null }),
+    create: () => ({
+        markers: RangeSet.empty,
+        enterLine: null,
+        generation: 0,
+        appliedToggles: 0,
+    }),
     update(value, tr) {
         let markers = value.markers;
         let enterLine = value.enterLine;
+        let generation = value.generation;
+        let appliedToggles = value.appliedToggles;
         // A permutation is stated in line numbers and replaces the positional
         // mapping: applying both would move the markers twice. Joined history
         // events chain their permutations, each one relative to the document
         // the previous one produced, so they are applied in order.
         const permutations = tr.effects.filter(
-            (effect): effect is StateEffect<BreakpointPermutation> => effect.is(permuteBreakpoints),
+            (effect): effect is StateEffect<BreakpointPermutation> => effect.is(permuteBreakpoints)
+                && effect.value.generation === generation,
         );
         if (permutations.length) {
             let lines = markerLines(value.markers, tr.startState.doc);
@@ -164,13 +227,25 @@ const breakpointField = StateField.define<BreakpointState>({
         }
         tr.effects.forEach((effect) => {
             if (effect.is(toggleBreakpoint)) {
-                markers = toggleMarker(markers, effect.value);
+                // A toggle from before a re-seed describes a document that is gone.
+                if (effect.value.generation === generation) {
+                    markers = toggleMarker(markers, effect.value.pos);
+                    appliedToggles += 1;
+                }
+            } else if (effect.is(loadBreakpoints)) {
+                markers = breakpointsForLines(tr.newDoc, effect.value);
+                generation += 1;
             } else if (effect.is(replaceBreakpoints)) {
                 markers = breakpointsForLines(tr.newDoc, effect.value);
             } else if (effect.is(enableBreakpoints)) {
-                markers = addBreakpoints(markers, tr.newDoc, effect.value);
+                // A marker restore from before a re-seed describes a document that is gone.
+                if (effect.value.generation === generation) {
+                    markers = addBreakpoints(markers, tr.newDoc, effect.value.lines);
+                }
             } else if (effect.is(disableBreakpoints)) {
-                markers = removeBreakpoints(markers, tr.newDoc, effect.value);
+                if (effect.value.generation === generation) {
+                    markers = removeBreakpoints(markers, tr.newDoc, effect.value.lines);
+                }
             } else if (effect.is(setEnterLine)) {
                 enterLine = effect.value;
             }
@@ -191,7 +266,12 @@ const breakpointField = StateField.define<BreakpointState>({
         if (tr.docChanged && tr.isUserEvent('input.paste')) {
             markers = addBreakpoints(markers, tr.newDoc, pastedLines(tr));
         }
-        return { markers, enterLine };
+        return {
+            markers,
+            enterLine,
+            generation,
+            appliedToggles,
+        };
     },
 });
 
@@ -594,36 +674,54 @@ function pastedLines(tr: Transaction): number[] {
 }
 
 /**
- * Restores the enabled markers when a document change is undone or redone.
+ * Restores the enabled markers when a change is undone or redone.
+ *
+ * A marker toggle is reported back as its own inverse: it changes no text, so
+ * without that inverse its transaction would never become a history event and
+ * `Cmd-Z` after disabling a rule would undo an earlier edit instead. Every
+ * marker effect history stores carries the generation it was made in, so the
+ * field can drop a replay once the rules were reloaded.
  *
  * Ordinary edits keep their markers through the mapping, so nothing is
  * recorded for them: only the markers a change actually loses — dropped or
  * merged into the line above — are reported. A line command whose markers
  * cannot be mapped positionally — a swap — carries its reverse permutation
- * instead. Snapshotting the whole set would revert toggles made after the
- * edit on undo and would accumulate one full set per keystroke in history.
+ * for history to replay against the markers present at that moment.
+ * Snapshotting the whole set would accumulate one full copy of every marker
+ * per transaction in the history.
  */
 const breakpointInversion = invertedEffects.of((tr) => {
-    if (!tr.docChanged) {
-        return [];
-    }
-    const permutations = tr.effects.filter(
-        (effect): effect is StateEffect<BreakpointPermutation> => effect.is(permuteBreakpoints),
-    );
-    if (permutations.length) {
-        // The inverse of a chain is the chain of inverses, in reverse order.
-        return permutations
-            .map((effect) => permuteBreakpoints.of({ map: effect.value.invert, invert: effect.value.map }))
-            .reverse();
-    }
-    const { enable, disable } = lostBreakpoints(tr);
     const effects: StateEffect<unknown>[] = [];
-    if (enable.length) {
-        effects.push(enableBreakpoints.of(enable));
+    if (tr.docChanged) {
+        const permutations = tr.effects.filter(
+            (effect): effect is StateEffect<BreakpointPermutation> => effect.is(permuteBreakpoints),
+        );
+        if (permutations.length) {
+            // The inverse of a chain is the chain of inverses, in reverse order.
+            effects.push(...permutations
+                .map((effect) => permuteBreakpoints.of({
+                    map: effect.value.invert,
+                    invert: effect.value.map,
+                    generation: effect.value.generation,
+                }))
+                .reverse());
+        } else {
+            const generation = breakpointGeneration(tr.startState);
+            const { enable, disable } = lostBreakpoints(tr);
+            if (enable.length) {
+                effects.push(enableBreakpoints.of({ lines: enable, generation }));
+            }
+            if (disable.length) {
+                effects.push(disableBreakpoints.of({ lines: disable, generation }));
+            }
+        }
     }
-    if (disable.length) {
-        effects.push(disableBreakpoints.of(disable));
-    }
+    // A toggle is its own inverse; later events are undone before it.
+    tr.effects.forEach((effect) => {
+        if (effect.is(toggleBreakpoint)) {
+            effects.push(toggleBreakpoint.of(effect.value));
+        }
+    });
     return effects;
 });
 
@@ -638,7 +736,8 @@ const breakpointInversion = invertedEffects.of((tr) => {
  * implementation restores the v1 behavior (toggle only), so the library's
  * `withBreakpoints` stays disabled and the two states cannot diverge.
  *
- * @param options Optional toggle callback invoked after a gutter toggle.
+ * @param options Optional toggle callback invoked after a toggle was applied,
+ *                including one replayed by undo or redo.
  * @returns A CodeMirror 6 extension.
  */
 export function breakpointState(options: { onToggle?(): void } = {}): Extension {
@@ -654,8 +753,7 @@ export function breakpointState(options: { onToggle?(): void } = {}): Extension 
                     // Comment lines cannot be enabled (see `isCommentLine`),
                     // and the editor is frozen while rules load over RPC.
                     if (!view.state.readOnly && !isCommentLine(view.state.doc.lineAt(line.from).text)) {
-                        view.dispatch({ effects: toggleBreakpoint.of(line.from) });
-                        options.onToggle?.();
+                        view.dispatch({ effects: toggleBreakpointAt(view.state, line.from) });
                     }
                     // Consume the event so the browser does not start a text
                     // selection or move the cursor.
@@ -663,7 +761,40 @@ export function breakpointState(options: { onToggle?(): void } = {}): Extension 
                 },
             },
         }),
+        // Undo and redo replay a marker toggle as an effect-only transaction.
+        EditorView.updateListener.of((update) => {
+            const before = update.startState.field(breakpointField).appliedToggles;
+            const after = update.state.field(breakpointField).appliedToggles;
+            if (after !== before) {
+                options.onToggle?.();
+            }
+        }),
     ];
+}
+
+/**
+ * Returns the marker generation of the editor state.
+ *
+ * Effects that history stores carry the generation they were made in, so the
+ * field can drop a replay once the rules were re-seeded.
+ *
+ * @param state The editor state.
+ * @returns The current marker generation.
+ */
+export function breakpointGeneration(state: EditorState): number {
+    return state.field(breakpointField).generation;
+}
+
+/**
+ * Builds the effect that toggles the marker at the given line-start offset,
+ * tagged with the marker generation of the state it was made in.
+ *
+ * @param state The editor state the toggle is made against.
+ * @param pos The line-start offset.
+ * @returns The toggle effect to dispatch.
+ */
+export function toggleBreakpointAt(state: EditorState, pos: number): StateEffect<BreakpointToggle> {
+    return toggleBreakpoint.of({ pos, generation: breakpointGeneration(state) });
 }
 
 /**
@@ -741,7 +872,9 @@ export function computeNewDoc(value: { enabled: boolean; rule: string }[]): stri
 }
 
 /**
- * Replaces the editor content and restores enabled-rule markers.
+ * Replaces the editor content, restores the enabled-rule markers and starts a
+ * new marker generation, so a toggle recorded for the rules the editor held
+ * before the reload is not replayed onto the loaded ones.
  *
  * @param view The editor view.
  * @param value Rules with enabled flags.
@@ -761,7 +894,8 @@ export function setEditorValue(
     view.dispatch({
         changes: { from: 0, to: view.state.doc.length, insert: doc },
         effects: [
-            replaceBreakpoints.of(
+            // A reloaded set starts a new generation, so no earlier toggle replays onto it.
+            loadBreakpoints.of(
                 value
                     .map((rule, index) => (rule.enabled && !isCommentLine(rule.rule) ? index + 1 : 0))
                     .filter((line) => line > 0),

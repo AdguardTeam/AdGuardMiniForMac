@@ -30,7 +30,7 @@ function mountEditor(doc: string, onToggle: () => void = () => {}): EditorView {
     return new EditorView({
         state: EditorState.create({
             doc,
-            extensions: [breakpointState({ onToggle }), ...editorExtensions({ onToggle })],
+            extensions: [breakpointState({ onToggle }), ...editorExtensions()],
         }),
         parent,
     });
@@ -82,16 +82,12 @@ test('toggleMarkerLine toggles the caret line and consumes comment lines', () =>
     });
     view.dispatch({ selection: { anchor: 3 } });
 
-    assert.equal(toggleMarkerLine(view, () => {
-        toggles += 1;
-    }), true);
+    assert.equal(toggleMarkerLine(view), true);
     assert.equal(toggles, 1);
     assert.deepEqual(enabledRuleLines(view.state), [1]);
 
     view.dispatch({ selection: { anchor: view.state.doc.line(2).from } });
-    assert.equal(toggleMarkerLine(view, () => {
-        toggles += 1;
-    }), true);
+    assert.equal(toggleMarkerLine(view), true);
     assert.equal(toggles, 1);
     assert.deepEqual(enabledRuleLines(view.state), [1]);
 

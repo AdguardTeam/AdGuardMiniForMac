@@ -4,7 +4,12 @@
 
 import { isolateHistory } from '@codemirror/commands';
 
-import { enabledRuleLines, permuteBreakpoints, replaceBreakpoints } from './breakpoints';
+import {
+    breakpointGeneration,
+    enabledRuleLines,
+    permuteBreakpoints,
+    replaceBreakpoints,
+} from './breakpoints';
 
 import type { EditorState, TransactionSpec } from '@codemirror/state';
 
@@ -101,7 +106,7 @@ function copiedLines(lines: number[], block: LineBlock, forward: boolean): numbe
  * behaves exactly as before; only the markers are handled explicitly, since
  * a positional mapping cannot tell a swapped line from a deleted one. The
  * markers are permuted rather than replaced, so history can replay the
- * reverse permutation on undo and keep flags toggled after the move.
+ * reverse permutation on undo against the markers present at that moment.
  *
  * @param state The editor state.
  * @param forward Whether to move the lines one line down.
@@ -136,6 +141,7 @@ export function moveRuleLines(state: EditorState, forward: boolean): Transaction
         effects: permuteBreakpoints.of({
             map: (lines) => movedLines(lines, block, forward),
             invert: (lines) => movedLines(lines, after, !forward),
+            generation: breakpointGeneration(state),
         }),
         scrollIntoView: true,
         userEvent: 'move.line',
