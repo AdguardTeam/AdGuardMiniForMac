@@ -128,6 +128,7 @@ export function AdvancedBlockingControlComponent() {
             )}
             <MailProtectionSwitch
                 isNew={mailProtectionNew}
+                isOnboardingDialogOpen={showEnableMailDialog}
                 onShowOnboarding={() => setShowEnableMailDialog(true)}
             />
             <AdguardExtraSwitch

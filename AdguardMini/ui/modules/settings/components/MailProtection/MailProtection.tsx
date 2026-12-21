@@ -5,7 +5,7 @@
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'preact/hooks';
 
-import { useMailProtectionToggle, useSettingsStore } from 'SettingsLib/hooks';
+import { useSettingsStore } from 'SettingsLib/hooks';
 import { RouteName } from 'SettingsStore/modules';
 import { Layout } from 'UILib';
 
@@ -26,25 +26,6 @@ function MailProtectionComponent() {
 
     const [showEnableDialog, setShowEnableDialog] = useState(false);
 
-    const { isInactive, onEnableFilter } = useMailProtectionToggle({
-        onShowOnboarding: () => setShowEnableDialog(true),
-    });
-
-    useEffect(() => {
-        if (!isInactive) {
-            // The filter works again: the snack of the previous state is stale.
-            advancedBlocking.closeMailProtectionInactiveNotification();
-            return;
-        }
-
-        advancedBlocking.showMailProtectionInactiveNotification(
-            translate('advanced.blocking.mail.tracking.protection.inactive', {
-                b: (text: string) => <b>{text}</b>,
-            }),
-            onEnableFilter,
-        );
-    }, [advancedBlocking, isInactive, onEnableFilter]);
-
     // The entry is new until the user has opened this screen.
     useEffect(() => {
         if (mailProtectionNew) {
@@ -55,7 +36,10 @@ function MailProtectionComponent() {
     return (
         <Layout navigation={{ router, route: RouteName.advanced_blocking, title: translate('menu.advanced.blocking.title') }} type="settingsPage">
             <Title />
-            <Switch onShowOnboarding={() => setShowEnableDialog(true)} />
+            <Switch
+                isOnboardingDialogOpen={showEnableDialog}
+                onShowOnboarding={() => setShowEnableDialog(true)}
+            />
             <HowItWorks />
             {isLicenseOrTrialActive && <ExtensionInstructions enabled={mailProtection} />}
             {showEnableDialog && <EnableMailDialog onClose={() => setShowEnableDialog(false)} />}

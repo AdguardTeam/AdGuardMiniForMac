@@ -10,6 +10,7 @@ import { RouteName, SettingsEvent } from 'SettingsStore/modules';
 import theme from 'Theme';
 import { Text } from 'UILib';
 
+import { useMailProtectionInactiveNotification } from '../../MailProtection/hooks';
 import { SettingsItemLink, SettingsItemSwitch } from '../../SettingsItem';
 
 import s from './MailProtectionSwitch.module.pcss';
@@ -20,6 +21,10 @@ import s from './MailProtectionSwitch.module.pcss';
 type Props = {
     isNew?: boolean;
     /**
+     * Whether the "Enable AdGuard in Apple Mail" dialog is on screen.
+     */
+    isOnboardingDialogOpen: boolean;
+    /**
      * Called on the first enable attempt, to show the Apple Mail extension
      * onboarding dialog.
      */
@@ -29,10 +34,16 @@ type Props = {
 /**
  * Apple Mail tracking protection switch component
  */
-function MailProtectionSwitchComponent({ isNew = false, onShowOnboarding }: Props) {
+function MailProtectionSwitchComponent({ isNew = false, isOnboardingDialogOpen, onShowOnboarding }: Props) {
     const {
         isFree, isInactive, mailProtection, onUpdate, onEnableFilter,
     } = useMailProtectionToggle({ onShowOnboarding });
+
+    useMailProtectionInactiveNotification({
+        isInactive,
+        isOnboardingDialogOpen,
+        onEnableFilter,
+    });
 
     const additionalText = isInactive ? (
         <Text className={theme.color.orange} type="t2">

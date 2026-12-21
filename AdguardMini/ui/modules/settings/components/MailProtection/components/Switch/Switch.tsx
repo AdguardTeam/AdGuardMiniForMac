@@ -7,11 +7,16 @@ import { observer } from 'mobx-react-lite';
 import { useMailProtectionToggle } from 'SettingsLib/hooks';
 
 import { SettingsItemSwitch } from '../../../SettingsItem';
+import { useMailProtectionInactiveNotification } from '../../hooks';
 
 /**
  * Props for Apple Mail tracking protection switch component
  */
 type SwitchProps = {
+    /**
+     * Whether the "Enable AdGuard in Apple Mail" dialog is on screen.
+     */
+    isOnboardingDialogOpen: boolean;
     /**
      * Called on the first enable attempt, to show the Apple Mail extension
      * onboarding dialog.
@@ -22,10 +27,16 @@ type SwitchProps = {
 /**
  * Apple Mail tracking protection switch component for settings module
  */
-function SwitchComponent({ onShowOnboarding }: SwitchProps) {
+function SwitchComponent({ isOnboardingDialogOpen, onShowOnboarding }: SwitchProps) {
     const {
-        isFree, isInactive, mailProtection, onUpdate,
+        isFree, isInactive, mailProtection, onUpdate, onEnableFilter,
     } = useMailProtectionToggle({ onShowOnboarding });
+
+    useMailProtectionInactiveNotification({
+        isInactive,
+        isOnboardingDialogOpen,
+        onEnableFilter,
+    });
 
     return (
         <SettingsItemSwitch
