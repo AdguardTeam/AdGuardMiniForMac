@@ -8,6 +8,7 @@
 //
 
 import XCTest
+import Foundation
 import AML
 
 // MARK: - Test fixtures
@@ -17,6 +18,8 @@ private enum Constants {
     static let exampleURL = URL(string: "https://example.com")!
     /// An arbitrary non-zero timestamp used as a stub for successful effect completions.
     static let knownTimestamp: EBATimestamp = 100
+    /// Long enough for the effect round-trip, short enough to fail fast.
+    static let waitDeadlineSeconds: TimeInterval = 5
 }
 
 // MARK: - MockEffectRunner
@@ -39,13 +42,33 @@ private final class MockEffectRunner: EffectRunning, @unchecked Sendable {
     /// Preconfigured completion actions keyed by effect.
     private var _completionActions: [(Store.Effect, Store.Action)] = []
 
+    private let suspensionQueue = DispatchQueue(label: "MockEffectRunner.suspension")
+
+    private var _suspendsBeforeReturn = false
+    private var suspendsBeforeReturn: Bool {
+        locked(self.lock) { self._suspendsBeforeReturn }
+    }
+
     func setCompletion(for effect: Store.Effect, action: Store.Action) {
         self._completionActions.append((effect, action))
+    }
+
+    func setSuspendsBeforeReturn() {
+        locked(self.lock) {
+            self._suspendsBeforeReturn = true
+        }
     }
 
     func run(_ effect: Store.Effect) async -> Store.Action? {
         locked(self.lock) {
             self._ranEffects.append(effect)
+        }
+        if self.suspendsBeforeReturn {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                self.suspensionQueue.async {
+                    continuation.resume()
+                }
+            }
         }
         return locked(self.lock) { self._completionActions.first { $0.0 == effect }?.1 }
     }
@@ -164,6 +187,36 @@ final class PopupStoreTests: XCTestCase {
         // After setProtectionStatusCompleted(.success), inFlight is cleared by the reducer.
         XCTAssertNil(finalState.inFlight)
         XCTAssertNil(finalState.lastError)
+    }
+
+    func testEffectCompletionAfterBackgroundSuspensionIsDispatchedBackToStore() async {
+        let mockRunner = MockEffectRunner()
+        mockRunner.setCompletion(
+            for: .setProtectionStatus(enable: false),
+            action: .setProtectionStatusCompleted(.success(Constants.knownTimestamp))
+        )
+        mockRunner.setSuspendsBeforeReturn()
+        let store = PopupStore(
+            initialState: self.state(),
+            effectRunner: mockRunner
+        )
+
+        let completion = XCTestExpectation(description: "The completion clears inFlight")
+        let states = await store.subscribe()
+        let observer = Task {
+            for await state in states where state.inFlight == nil {
+                completion.fulfill()
+                break
+            }
+        }
+        await store.dispatch(.pauseTapped)
+        await self.fulfillment(of: [completion], timeout: Constants.waitDeadlineSeconds)
+        observer.cancel()
+
+        let finalState = await store.currentState()
+        XCTAssertNil(finalState.inFlight)
+        XCTAssertNil(finalState.lastError)
+        XCTAssertTrue(mockRunner.ranEffects.contains(.setProtectionStatus(enable: false)))
     }
 
     // MARK: Snapshot consistency under concurrent dispatch

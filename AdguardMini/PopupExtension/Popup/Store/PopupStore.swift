@@ -75,11 +75,7 @@ actor PopupStore {
         }
 
         for effect in effects {
-            let task = Task {
-                if let completionAction = await self.effectRunner.run(effect) {
-                    self.dispatch(completionAction)
-                }
-            }
+            let task = self.startEffect(effect, using: self.effectRunner)
             self.effectRunner.registerTask(task, for: effect)
         }
     }
@@ -110,6 +106,19 @@ actor PopupStore {
     }
 
     // MARK: - Private
+
+    /// Starts a nonisolated task that runs an effect and dispatches its
+    /// completion action back to the store.
+    nonisolated private func startEffect(
+        _ effect: Store.Effect,
+        using runner: any EffectRunning
+    ) -> Task<Void, Never> {
+        Task {
+            guard let completionAction = await runner.run(effect) else { return }
+            // Nonisolated closure: this await hops back to the actor before dispatch.
+            await self.dispatch(completionAction)
+        }
+    }
 
     private func publishSnapshot(_ newState: Store.State) {
         locked(self.lock) { self.snapshotState = newState }

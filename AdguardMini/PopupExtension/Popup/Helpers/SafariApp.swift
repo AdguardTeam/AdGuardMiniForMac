@@ -11,7 +11,7 @@ import SafariServices
 
 /// An object that is a wrapper for the necessary functions of the ``SFSafariApplication`` class.
 protocol SafariApp: Sendable {
-    func setToolbarItemsNeedUpdate()
+    @MainActor func setToolbarItemsNeedUpdate()
     func getActiveWindow() async -> SFSafariWindow?
     func getActivePage() async -> SFSafariPage?
     func getPropertiesOfActivePage(in window: SFSafariWindow) async -> SFSafariPageProperties?
@@ -20,7 +20,7 @@ protocol SafariApp: Sendable {
 }
 
 final class SafariAppImpl: SafariApp {
-    func setToolbarItemsNeedUpdate() {
+    @MainActor func setToolbarItemsNeedUpdate() {
         SFSafariApplication.setToolbarItemsNeedUpdate()
     }
 
