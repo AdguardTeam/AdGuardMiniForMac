@@ -87,7 +87,9 @@ final class EffectRunner: EffectRunning, @unchecked Sendable {
         // Fire-and-forget effects (no completion action).
         switch effect {
         case .requestToolbarUpdate:
-            self.safariApp.setToolbarItemsNeedUpdate()
+            await MainActor.run {
+                self.safariApp.setToolbarItemsNeedUpdate()
+            }
             return nil
 
         case let .dispatchPageScriptMessage(name):
