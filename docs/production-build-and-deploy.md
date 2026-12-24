@@ -14,7 +14,7 @@ of the workflow files in `.github/workflows/`.
 - Entry point: the **Tag & Deploy** workflow (`tag-and-deploy.yml`),
   run manually with a semver tag. The prerelease suffix selects the
   channel: no suffix = release (`v2.5.0`), `-beta.N` / `-rc.N` = beta
-  (`v2.6.0-beta.1`), `-nightly.N` = nightly.
+  (`v2.6.0-beta.1`).
 - Every release builds two variants: standalone (Developer ID,
   notarized, Sparkle auto-updates) and MAS (App Store signing,
   TestFlight).
@@ -70,7 +70,7 @@ release:
 
 The channel is derived from the tag:
 
-- `patch == 0` (e.g. `v3.0.0`, `v3.0.0-beta.1`, `v3.1.0-nightly.5`) →
+- `patch == 0` (e.g. `v3.0.0`, `v3.0.0-beta.1`) →
   `#proj-ag-<major>-<minor>-mini-mac`.
 - `patch != 0` (e.g. `v3.0.1`) →
   `#proj-ag-<major>-<minor>-<patch>-mini-mac`.

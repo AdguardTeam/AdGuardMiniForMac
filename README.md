@@ -17,9 +17,8 @@
     <a href="https://t.me/adguard_en">Telegram</a>
     <br /><br />
     <a href="https://agrd.io/mini_mac"><img src="https://img.shields.io/badge/download-app%20store-blue.svg" alt="Download on the App Store" /></a>
-    <a href="https://agrd.io/adguard_mini_for_mac"><img src="https://img.shields.io/github/release/AdguardTeam/AdGuardMiniForMac.svg?label=release&filter=%2Arelease" alt="Release version" /></a>
-    <a href="https://agrd.io/adguard_mini_for_mac_beta"><img src="https://img.shields.io/github/release/AdguardTeam/AdGuardMiniForMac.svg?label=beta&filter=%2Abeta&color=orange" alt="Beta version" /></a>
-    <a href="https://agrd.io/adguard_mini_for_mac_nightly"><img src="https://img.shields.io/github/tag-pre/AdguardTeam/AdGuardMiniForMac.svg?label=nightly&filter=%2Anightly&color=green" alt="Nightly version" /></a>
+    <a href="https://agrd.io/adguard_mini_for_mac"><img src="https://img.shields.io/github/release/AdguardTeam/AdGuardMiniForMac.svg?label=release" alt="Release version" /></a>
+    <a href="https://agrd.io/adguard_mini_for_mac_beta"><img src="https://img.shields.io/github/v/release/AdguardTeam/AdGuardMiniForMac.svg?label=beta&include_prereleases&filter=*-beta*&color=orange" alt="Beta version" /></a>
 </p>
 <br />
 <p align="center">

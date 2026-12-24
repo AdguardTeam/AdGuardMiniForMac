@@ -336,7 +336,7 @@ Production builds and deployment run entirely in GitHub Actions
 (`.github/workflows/`). The entry point is the `Tag & Deploy` workflow
 launched with a semver tag (e.g. `v2.5.0`, `v2.6.0-beta.1`); the
 prerelease suffix selects the release channel: no suffix = `release`,
-`-beta.N` / `-rc.N` = `beta`, `-nightly.N` = `nightly`. Every release
+`-beta.N` / `-rc.N` = `beta`. Every release
 builds the standalone (Developer ID + notarization) and MAS (App Store)
 variants and publishes them to the static storage and
 TestFlight respectively. For the full pipeline map, variant table, and

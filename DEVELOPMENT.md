@@ -412,7 +412,7 @@ To join the first update group and receive version information without waiting
 for the phased rollout interval:
 
 ```bash
-# For Standalone nightly/beta/release builds
+# For Standalone beta/release builds
 defaults write com.adguard.safari.AdGuard SUUpdateGroupIdentifier -int 2009
 # For Dev builds
 defaults write com.adguard.safari.AdGuard.Dev SUUpdateGroupIdentifier -int 2009
