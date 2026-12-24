@@ -135,16 +135,18 @@ function testMockAliases() {
 }
 
 /**
- * Pins the Preact chain to ESM: `mobx-react-lite` picks its CommonJS build,
- * which would load a second Preact instance; `react`/`react-dom` map to
- * `preact/compat`, exactly as the production bundle aliases them.
- * @returns Vitest alias entries for Preact, `react` and `mobx-react-lite`.
+ * Pins the Preact chain to ESM: `mobx-react-lite` and its
+ * `use-sync-external-store` shim pick their CommonJS builds, which would load
+ * a second Preact instance; `react`/`react-dom` map to `preact/compat`,
+ * exactly as the production bundle aliases them.
+ * @returns Vitest alias entries for Preact, `react`, `mobx-react-lite` and the shim.
  */
 function esmPreactAliases() {
     const modulePath = (id) => path.resolve(rootDir, 'node_modules', id);
 
     return [
         { find: /^mobx-react-lite$/, replacement: modulePath('mobx-react-lite/es/index.js') },
+        { find: /^use-sync-external-store\/shim$/, replacement: modulePath('preact/compat/dist/compat.mjs') },
         { find: /^preact$/, replacement: modulePath('preact/dist/preact.mjs') },
         { find: /^preact\/hooks$/, replacement: modulePath('preact/hooks/dist/hooks.mjs') },
         { find: /^preact\/compat$/, replacement: modulePath('preact/compat/dist/compat.mjs') },
