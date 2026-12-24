@@ -25,7 +25,7 @@ on:
         type: string
         default: ""
       channel:
-        description: "Release channel (release, beta, nightly). Controls AG_CHANNEL and update feed URL."
+        description: "Release channel (release, beta). Controls AG_CHANNEL and update feed URL."
         type: string
         default: "release"
       app-store-info:

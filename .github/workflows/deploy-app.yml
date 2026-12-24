@@ -6,7 +6,7 @@
 #
 # Triggers: semver tag push, manual dispatch, or tag-and-deploy.yml.
 # The prerelease suffix selects the channel: no suffix = release,
-# -beta.N / -rc.N = beta, -nightly.N = nightly.
+# -beta.N / -rc.N = beta.
 #
 # Full pipeline map, variants, release checklist:
 # docs/production-build-and-deploy.md
@@ -73,6 +73,19 @@ jobs:
     outputs:
       value: ${{ steps.incr.outputs.value }}
     steps:
+      - name: Reject unsupported release channel
+        env:
+          CHANNEL: ${{ needs.meta.outputs.release-channel }}
+        run: |
+          set -euo pipefail
+          case "$CHANNEL" in
+            release|beta) ;;
+            *)
+              echo "::error::Unsupported release channel '$CHANNEL'. Supported: release, beta"
+              exit 1
+              ;;
+          esac
+
       - uses: AdGuardSoftwareLimited/actions/actions/kv-incr@master
         id: incr
         with:
@@ -88,7 +101,6 @@ jobs:
     outputs:
       static-url: ${{ steps.const.outputs.static-url }}
       public-github-repo: ${{ steps.const.outputs.public-github-repo }}
-      sentry-project: ${{ steps.const.outputs.sentry-project }}
       app-name: ${{ steps.const.outputs.app-name }}
       zip-name: ${{ steps.const.outputs.zip-name }}
       zip-stable-name: ${{ steps.const.outputs.zip-stable-name }}
@@ -98,7 +110,6 @@ jobs:
       deployer-module: ${{ steps.const.outputs.deployer-module }}
       channel: ${{ steps.const.outputs.channel }}
       slack-channel: ${{ steps.slack-channel.outputs.channel }}
-      timestamp: ${{ steps.const.outputs.timestamp }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -116,7 +127,6 @@ jobs:
       - id: const
         env:
           VERSION: ${{ needs.meta.outputs.version }}
-          VERSION_TITLE: ${{ needs.meta.outputs.version-title }}
           CHANNEL: ${{ needs.meta.outputs.release-channel }}
           BUILD_NUMBER: ${{ needs.build-number.outputs.value }}
         run: |
@@ -124,7 +134,6 @@ jobs:
 
           STATIC_URL="https://static.adtidy.org/macmini"
           PUBLIC_GITHUB_REPO="AdguardTeam/AdGuardMiniForMac"
-          SENTRY_PROJECT="adguard-mac-mini"
           APP_NAME="AdGuard Mini"
           # `.app.zip` is required by the mac-mini-* deployer module file patterns.
           ZIP_NAME="AdGuardMini-${VERSION}.${BUILD_NUMBER}.app.zip"
@@ -136,7 +145,6 @@ jobs:
 
           echo "static-url=${STATIC_URL}" >> "$GITHUB_OUTPUT"
           echo "public-github-repo=${PUBLIC_GITHUB_REPO}" >> "$GITHUB_OUTPUT"
-          echo "sentry-project=${SENTRY_PROJECT}" >> "$GITHUB_OUTPUT"
           echo "app-name=${APP_NAME}" >> "$GITHUB_OUTPUT"
           echo "zip-name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
           echo "zip-stable-name=${ZIP_STABLE_NAME}" >> "$GITHUB_OUTPUT"
@@ -145,7 +153,6 @@ jobs:
           echo "download-url=${DOWNLOAD_URL}" >> "$GITHUB_OUTPUT"
           echo "deployer-module=${DEPLOYER_MODULE}" >> "$GITHUB_OUTPUT"
           echo "channel=${CHANNEL}" >> "$GITHUB_OUTPUT"
-          echo "timestamp=$(date +%s)" >> "$GITHUB_OUTPUT"
 
   # ---------------------------------------------------------------------------
   # Preflight
@@ -169,8 +176,8 @@ jobs:
   # Changelog
   #
   # collect-changelog.yml uploads with `archive: false`, so the actual GitHub
-  # artifact is named after the file (`changelog.md` / `changelog.txt`), while
-  # the `artifact-name` input only appears in the job summary title.
+  # artifact is named after the file (`changelog.md`), while the `artifact-name`
+  # input only appears in the job summary title.
   # ---------------------------------------------------------------------------
 
   # QA-facing changelog in Markdown, collected from the private repository.
@@ -187,44 +194,6 @@ jobs:
       private: 'true'
       github-repo: ${{ needs.constants.outputs.public-github-repo }}
       artifact-name: qa-changelog
-    secrets: inherit
-
-  # Public changelog from the public mirror (synced by mirror.yml).
-  changelog-public:
-    if: github.repository == 'AdGuardSoftwareLimited/sciter-adguard-mini'
-    name: Changelog (public)
-    needs: [meta, constants]
-    uses: AdGuardSoftwareLimited/actions/.github/workflows/collect-changelog.yml@master
-    with:
-      team: mac
-      from-ref: ${{ needs.meta.outputs.previous-tag }}
-      source: github
-      format: txt
-      private: 'false'
-      github-repo: ${{ needs.constants.outputs.public-github-repo }}
-      artifact-name: changelog
-    secrets: inherit
-
-  # ---------------------------------------------------------------------------
-  # Nightly
-  # ---------------------------------------------------------------------------
-
-  # Nightly channel only: maintains builds.json for the nightly update feed.
-  nightly-json:
-    if: github.repository == 'AdGuardSoftwareLimited/sciter-adguard-mini' && needs.meta.outputs.release-channel == 'nightly'
-    name: Nightly builds.json
-    needs: [meta, build-number, constants, changelog-public]
-    uses: AdGuardSoftwareLimited/actions/.github/workflows/compose-nightly-json.yml@master
-    with:
-      team: mac
-      build-entry: >-
-        {"version": "${{ needs.meta.outputs.version }}.${{ needs.build-number.outputs.value }}",
-         "buildNumber": "${{ needs.build-number.outputs.value }}",
-         "downloadUrl": "${{ needs.constants.outputs.download-url }}",
-         "timestamp": ${{ needs.constants.outputs.timestamp }}}
-      update-url: ${{ needs.constants.outputs.download-url }}
-      builds-json-url: ${{ needs.constants.outputs.static-url }}/nightly/builds.json
-      changelog-text: ${{ needs.changelog-public.outputs.changelog-text }}
     secrets: inherit
 
   # ---------------------------------------------------------------------------
@@ -358,12 +327,12 @@ jobs:
   # Finalize standalone
   # ---------------------------------------------------------------------------
 
-  # Bundles zips + appcast (+ builds.json) into `native-deploy`; runs even
-  # if optional stages failed, whenever the package job succeeded.
+  # Bundles zips + appcast into `native-deploy`; runs even if the appcast
+  # stage failed, whenever the package job succeeded.
   finalize-standalone:
     if: ${{ always() && !cancelled() && github.repository == 'AdGuardSoftwareLimited/sciter-adguard-mini' }}
     name: Finalize standalone deploy artifact
-    needs: [constants, package, appcast, nightly-json]
+    needs: [constants, package, appcast]
     runs-on: [team-mac]
     steps:
       - name: Download zip artifact
@@ -376,13 +345,6 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: native-appcast
-          path: deploy/
-
-      - name: Download nightly builds.json
-        if: needs.nightly-json.result == 'success'
-        uses: actions/download-artifact@v8
-        with:
-          name: builds.json
           path: deploy/
 
       - name: Upload final deploy artifact
@@ -434,8 +396,7 @@ jobs:
   # Notifications
   # ---------------------------------------------------------------------------
 
-  # Notifications never fail the deploy. The explicit `!cancelled()` overrides
-  # the implicit success() check a skipped nightly-json fails on beta/release.
+  # Notifications never fail the deploy; each job checks its own upstream result.
 
   # Sent as soon as both variants are built, before the deploy jobs wait on
   # environment approvals. Silent when the build failed or was skipped.

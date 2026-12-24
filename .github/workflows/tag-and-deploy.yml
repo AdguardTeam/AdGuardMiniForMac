@@ -54,6 +54,19 @@ jobs:
     runs-on: [team-mac]
     timeout-minutes: 5
     steps:
+      - name: Reject unsupported release channel
+        env:
+          CHANNEL: ${{ needs.meta.outputs.release-channel }}
+        run: |
+          set -euo pipefail
+          case "$CHANNEL" in
+            release|beta) ;;
+            *)
+              echo "::error::Unsupported release channel '$CHANNEL'. Supported: release, beta"
+              exit 1
+              ;;
+          esac
+
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
