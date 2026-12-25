@@ -17,7 +17,7 @@ import AppBackend
 /// The application identifier is read asynchronously from the keychain, so
 /// `appId` must be supplied by the caller.
 enum BackendFactory {
-    // Safe to reuse: `appId` and the build-time values are fixed, and nothing calls `DeveloperConfigUtils.reload()`.
+    // Safe to reuse: `appId` and the build-time values are fixed, and devConfig is loaded once.
     nonisolated(unsafe) private static var cached: (appId: String, backend: AppBackend.Backend)?
     // `nonisolated(unsafe)` because every access to the cache goes through this lock.
     nonisolated(unsafe) private static let lock = UnfairLock()

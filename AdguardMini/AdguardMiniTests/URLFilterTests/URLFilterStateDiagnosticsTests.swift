@@ -16,8 +16,7 @@ final class URLFilterStateDiagnosticsTests: XCTestCase {
         let state = URLFilterState(
             enabled: true,
             status: .running,
-            serverURL: URL(string: "https://pirgateway.service.agrd.dev"),
-            issuerURL: nil,
+            isInstalled: true,
             lastDisconnectError: nil
         )
         let section = state.webProtectionSection(
@@ -40,8 +39,7 @@ final class URLFilterStateDiagnosticsTests: XCTestCase {
         let state = URLFilterState(
             enabled: false,
             status: .invalid,
-            serverURL: nil,
-            issuerURL: nil,
+            isInstalled: false,
             lastDisconnectError: .configurationInvalid
         )
         let section = state.webProtectionSection(

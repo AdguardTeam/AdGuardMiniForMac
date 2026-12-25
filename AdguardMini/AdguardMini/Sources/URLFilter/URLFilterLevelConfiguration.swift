@@ -65,14 +65,10 @@ struct URLFilterLevelConfiguration: Equatable {
 struct URLFilterLevelOverrides: Decodable {
     /// Per-level overrides; unset fields keep the compiled-in defaults.
     struct Level: Decodable {
-        var pirServerURL: URL?
-        var pirPrivacyPassIssuerURL: URL?
         var pirAuthenticationToken: String?
         var bloomParamsURL: URL?
 
         enum CodingKeys: String, CodingKey {
-            case pirServerURL = "pir_server_url"
-            case pirPrivacyPassIssuerURL = "pir_privacy_pass_issuer_url"
             case pirAuthenticationToken = "pir_authentication_token"
             case bloomParamsURL = "bloom_params_url"
         }
@@ -115,17 +111,14 @@ extension URLFilterLevelConfiguration {
     ///
     /// Reads the `url_filter` key of `devConfig.json`, a dictionary keyed by
     /// protection level (`essential`, `safe`, `family`). Each entry may contain
-    /// the `pir_server_url`, `pir_privacy_pass_issuer_url`,
-    /// `pir_authentication_token` and `bloom_params_url` fields. Unset fields
-    /// keep the compiled-in defaults.
+    /// the `pir_authentication_token` and `bloom_params_url` fields. Unset
+    /// fields keep the compiled-in defaults.
     ///
     /// **devConfig.json format:**
     /// ```json
     /// {
     ///   "url_filter": {
     ///     "essential": {
-    ///       "pir_server_url": "https://...",
-    ///       "pir_privacy_pass_issuer_url": "https://...",
     ///       "pir_authentication_token": "...",
     ///       "bloom_params_url": "https://..."
     ///     }
@@ -167,15 +160,10 @@ extension URLFilterLevelConfiguration {
         in levels: inout [URLFilterProtectionLevel: URLFilterLevelConfiguration]
     ) -> Bool {
         guard let overrides, var current = levels[level] else { return false }
-        if let url = overrides.pirServerURL { current.pirServerURL = url }
-        if let url = overrides.pirPrivacyPassIssuerURL { current.pirPrivacyPassIssuerURL = url }
         if let token = overrides.pirAuthenticationToken { current.pirAuthenticationToken = token }
         if let url = overrides.bloomParamsURL { current.bloomParamsURL = url }
         levels[level] = current
-        return overrides.pirServerURL != nil
-            || overrides.pirPrivacyPassIssuerURL != nil
-            || overrides.pirAuthenticationToken != nil
-            || overrides.bloomParamsURL != nil
+        return overrides.pirAuthenticationToken != nil || overrides.bloomParamsURL != nil
     }
 
     /// Decodes the `url_filter` dev-config value, if present.

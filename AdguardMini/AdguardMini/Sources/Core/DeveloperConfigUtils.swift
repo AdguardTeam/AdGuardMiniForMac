@@ -28,7 +28,7 @@ private enum Constants {
 struct DeveloperConfigUtils {
     // MARK: DeveloperConfigUtils.Property
 
-    enum Property: String, CaseIterable {
+    enum Property: String {
         /// Value is integer number of seconds.
         case filtersTimerCheckPeriod = "filters_timer_check_period"
         /// Value is integer number of seconds.
@@ -68,11 +68,10 @@ struct DeveloperConfigUtils {
         /// Value is a dictionary overriding URL filter level configurations.
         ///
         /// It is keyed by protection level (`essential`, `safe`, `family`).
-        /// Each entry may contain `pir_server_url`, `pir_privacy_pass_issuer_url`,
-        /// `pir_authentication_token` and `bloom_params_url`; unset fields keep
-        /// the compiled-in defaults.
+        /// Each entry may contain `pir_authentication_token` and
+        /// `bloom_params_url`; unset fields keep the compiled-in defaults.
         ///
-        /// Example: `{"essential": {"pir_server_url": "...", "pir_authentication_token": "..."}}`.
+        /// Example: `{"essential": {"pir_authentication_token": "...", "bloom_params_url": "..."}}`.
         case urlFilterLevelOverrides = "url_filter"
 
         /// Value is an integer UID overriding the account UID used by the
@@ -97,15 +96,15 @@ struct DeveloperConfigUtils {
 
     static subscript(name: Property) -> Any? {
         Self.queue.sync(flags: .barrier) {
-            if Self.forceToReload {
+            if !Self.isLoaded {
                 Self.config = [:]
                 if self.checkFile() {
-                    LogDebug("Reloading \(Constants.devConfigFileName)")
+                    LogDebug("Loading \(Constants.devConfigFileName)")
                     Self.config = self.parse()
                 } else {
-                    LogDebug("Skipping to reload \(Constants.devConfigFileName) - incorrect file permissions")
+                    LogDebug("Skipping to load \(Constants.devConfigFileName) - incorrect file permissions")
                 }
-                Self.forceToReload = false
+                Self.isLoaded = true
             }
             return Self.config[name.rawValue]
         }
@@ -134,7 +133,7 @@ struct DeveloperConfigUtils {
     }
 
     /// Returns devConfig.json file url.
-    static let fileUrl: URL! = {
+    private static let fileUrl: URL! = {
         guard let appSupportURL = try? FileManager.default.url(
             for: .applicationSupportDirectory, in: .localDomainMask,
             appropriateFor: nil, create: false)
@@ -162,38 +161,6 @@ struct DeveloperConfigUtils {
         return directoryURL?.appendingPathComponent(Constants.devConfigFileName)
     }()
 
-    /// Forces to reload devConfig.json.
-    static func reload() {
-        Self.queue.async(flags: .barrier) {
-            Self.forceToReload = true
-        }
-    }
-
-    /// True if config is empty.
-    static var isEmpty: Bool {
-        Self.queue.sync {
-            Self.config.isEmpty
-        }
-    }
-
-    /// Config file content
-    static var description: String {
-        Self.queue.sync {
-            var result = ""
-            if !Self.config.isEmpty {
-                for key in Self.Property.allCases {
-                    if let value = Self.config[key.rawValue] {
-                        result += "\t\(key.rawValue): \(value)\n"
-                    } else {
-                        result += "\t\(key.rawValue): none\n"
-                    }
-                }
-            }
-
-            return result
-        }
-    }
-
     // MARK: Private
 
     private static let queue = DispatchQueue(label: "dev.config.queue", attributes: .concurrent)
@@ -201,7 +168,7 @@ struct DeveloperConfigUtils {
     // Reads run inside sync blocks, mutations inside barrier blocks.
     // The compiler-level concurrency check is therefore safely disabled.
     nonisolated(unsafe) private static var config: [String: Any] = [:]
-    nonisolated(unsafe) private static var forceToReload = true
+    nonisolated(unsafe) private static var isLoaded = false
 
     private static func checkFile() -> Bool {
         guard let fileUrl = self.fileUrl else {

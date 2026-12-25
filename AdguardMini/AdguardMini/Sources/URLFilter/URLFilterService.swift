@@ -33,7 +33,7 @@ private enum Constants {
 
 /// Provides whether a System-wide Protection configuration exists.
 protocol URLFilterInstalledStateProvider: AnyObject {
-    /// Whether a configuration exists (a server URL is set), from the last state the UI was shown.
+    /// Whether a configuration owned by our extension exists, from the last state the UI was shown.
     var isFilterInstalled: Bool { get }
     /// Re-reads the installed state from the current configuration.
     func refreshInstalledState() async
@@ -51,9 +51,6 @@ protocol URLFilterInstalledStateProvider: AnyObject {
 protocol URLFilterService: AnyObject, Sendable, URLFilterInstalledStateProvider {
     /// Begins observing status and configuration changes.
     func start() async
-    /// Loads the current configuration from `NEURLFilterManager`.
-    /// - Returns: The current configuration, or `nil` if not configured.
-    func loadConfiguration() async throws -> URLFilterConfiguration?
     /// Removes the configuration from System Settings and publishes
     /// `urlFilterConfigurationChanged`.
     func removeConfiguration() async throws
@@ -210,7 +207,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
             // A configuration removed in System Settings while the app was
             // Closed is invisible to the config-change stream, so reconcile
             // The persisted intent against the actual state here.
-            if state.serverURL == nil, self.userIntentEnabled {
+            if !state.isInstalled, self.userIntentEnabled {
                 LogInfo("URLFilter configuration missing at startup; clearing persisted intent")
                 self.persistURLFilterIntent(false)
             }
@@ -247,20 +244,6 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         } catch {
             throw URLFilterServiceError.loadFailed(error)
         }
-    }
-
-    func loadConfiguration() async throws -> URLFilterConfiguration? {
-        let manager = NEURLFilterManager.shared
-        try await self.loadPreferencesOrThrow()
-        // A valid configuration must have at least a server URL set.
-        guard manager.pirServerURL != nil else { return nil }
-        let protectionLevel = self.sharedKeychainStorage.urlFilterProtectionLevel
-        return URLFilterConfiguration(
-            protectionLevel: protectionLevel,
-            prefilterFetchInterval: manager.prefilterFetchInterval,
-            shouldFailClosed: manager.shouldFailClosed,
-            enabled: manager.isEnabled
-        )
     }
 
     private var userIntentEnabled: Bool {
@@ -312,7 +295,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
             await self.invalidateStagedToken()
         }
         let state = await self.currentState()
-        guard state.enabled, state.serverURL != nil else { return }
+        guard state.enabled, state.isInstalled else { return }
         guard URLFilterReconcileDecision.shouldEnforceDisable(
             protectionEnabled: self.sharedSettingsStorage.protectionEnabled,
             userIntent: self.userIntentEnabled,
@@ -425,7 +408,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         let state = await self.currentState()
         switch URLFilterReconcileDecision.resolve(
             desiredEnabled: desiredEnabled,
-            configurationExists: state.serverURL != nil,
+            configurationExists: state.isInstalled,
             currentlyEnabled: state.enabled
         ) {
         case .noAction:
@@ -819,7 +802,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         if enabled {
             self.recordDisconnectErrorSnapshot(error: rawError, status: rawStatus)
         }
-        if manager.pirServerURL.isNil {
+        if !manager.hasStoredConfiguration {
             // A concurrent removal must not be reverted by recreating the config.
             guard expectedGeneration == self.transitionGeneration else {
                 throw URLFilterServiceError.superseded
@@ -979,7 +962,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
     private func ensureDisabledConfigurationExists() async throws {
         let manager = NEURLFilterManager.shared
         try await self.loadPreferencesOrThrow()
-        guard manager.pirServerURL == nil else {
+        guard !manager.hasStoredConfiguration else {
             self.cachedState = await self.makeState(from: manager)
             return
         }
@@ -1075,7 +1058,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         }
         let license = await self.licenseProvider.licenseCredential()
         guard await self.loadPreferences(logContext: "token refresh") else { return false }
-        guard manager.pirServerURL != nil else { return false }
+        guard manager.hasStoredConfiguration else { return false }
         guard license != nil || !levelConfig.pirAuthenticationToken.isEmpty else {
             // A transient StoreKit gap must not overwrite a working token.
             LogWarn("URLFilter token refresh skipped: no license credential")
@@ -1086,12 +1069,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
             for: level,
             license: license
         )
-        // Endpoints are compared too.
-        // A dev-config override token can be shared across levels and mask them.
-        if manager.pirAuthenticationToken == effectiveToken,
-           manager.pirServerURL == levelConfig.pirServerURL,
-           manager.pirPrivacyPassIssuerURL == levelConfig.pirPrivacyPassIssuerURL,
-           !self.needsRuntimeReload {
+        if manager.pirAuthenticationToken == effectiveToken, !self.needsRuntimeReload {
             LogDebug("URLFilter token refresh skipped: configuration already staged")
             return false
         }
@@ -1152,7 +1130,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         let level = self.sharedKeychainStorage.urlFilterProtectionLevel
         guard let levelConfig = URLFilterLevelConfiguration.defaultLevels[level] else { return }
         guard await self.loadPreferences(logContext: "token invalidation") else { return }
-        guard manager.pirServerURL != nil else { return }
+        guard manager.hasStoredConfiguration else { return }
         let invalidToken = URLFilterLevelConfiguration.pirAuthenticationToken(for: level, license: nil)
         guard manager.pirAuthenticationToken != invalidToken else { return }
         // The invalidation rewrites the staged credential, so it owns a
@@ -1396,7 +1374,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         let manager = NEURLFilterManager.shared
         do {
             try await manager.loadFromPreferences()
-            if manager.pirServerURL.isNil {
+            if !manager.hasStoredConfiguration {
                 LogInfo("URLFilter configuration removed from system settings")
                 // Supersede in-flight enables so they cannot recreate the
                 // Configuration the user just removed.
@@ -1491,8 +1469,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         let rawError = self.rawLastDisconnectError(from: await manager.lastDisconnectError)
         // Read the synchronous properties once so the snapshot is consistent.
         let isEnabled = manager.isEnabled
-        let serverURL = manager.pirServerURL
-        let issuerURL = manager.pirPrivacyPassIssuerURL
+        let isInstalled = manager.hasStoredConfiguration
         let isStaleError = self.isStaleDisconnectError(
             rawError: rawError,
             rawStatus: rawStatus,
@@ -1512,8 +1489,7 @@ final actor URLFilterServiceLiveImpl: URLFilterService {
         let state = URLFilterState(
             enabled: isEnabled,
             status: rawStatus,
-            serverURL: serverURL,
-            issuerURL: issuerURL,
+            isInstalled: isInstalled,
             lastDisconnectError: effectiveError
         )
         self.updateFailSafeDisable(state: state, rawError: rawError)
@@ -1646,14 +1622,6 @@ final actor URLFilterServiceNoOp: URLFilterService {
 
     func refreshInstalledState() async {}
 
-    func loadConfiguration() async throws -> URLFilterConfiguration? {
-        throw URLFilterServiceError.unsupportedPlatform
-    }
-
-    func save(configuration _: URLFilterConfiguration) async throws {
-        throw URLFilterServiceError.unsupportedPlatform
-    }
-
     func removeConfiguration() async throws {
         throw URLFilterServiceError.unsupportedPlatform
     }
@@ -1709,4 +1677,16 @@ private final class InstalledSnapshot: @unchecked Sendable {
     var isInstalled: Bool { locked(self.lock) { self.value } }
 
     func set(_ newValue: Bool) { locked(self.lock) { self.value = newValue } }
+}
+
+// MARK: - NEURLFilterManager
+
+@available(macOS 26, *)
+private extension NEURLFilterManager {
+    // On macOS 27.3+ the deprecated endpoints come from Info.plist and cannot prove a configuration exists.
+    var hasStoredConfiguration: Bool {
+        URLFilterConfigurationPresence.isPresent(
+            controlProviderBundleIdentifier: self.controlProviderBundleIdentifier
+        )
+    }
 }

@@ -21,7 +21,6 @@ private final class FakeURLFilterService: URLFilterService, @unchecked Sendable 
 
     func start() async {}
     func refreshInstalledState() async {}
-    func loadConfiguration() async throws -> URLFilterConfiguration? { nil }
     func removeConfiguration() async throws {
         self.removeConfigurationCalls += 1
         if let error = self.removeConfigurationError {
@@ -36,8 +35,7 @@ private final class FakeURLFilterService: URLFilterService, @unchecked Sendable 
         URLFilterState(
             enabled: true,
             status: .running,
-            serverURL: URL(string: "https://server.example"),
-            issuerURL: URL(string: "https://issuer.example"),
+            isInstalled: true,
             lastDisconnectError: nil
         )
     }
@@ -130,7 +128,7 @@ private func makeResetService(
     keychainStorage: FakeKeychainStorage,
     bloomMetadataStorage: FakeBloomMetadataStorage,
     fileService: FakeGroupFolderFileService
-) -> (URLFilterResetService, URLFilterStateAssembler) {
+) -> URLFilterResetService {
     let assembler = URLFilterStateAssembler(
         urlFilterService: urlFilterService,
         protectionLevelProvider: { .essential },
@@ -138,14 +136,13 @@ private func makeResetService(
         userIntentProvider: { keychainStorage.urlFilterEnabled },
         iCloudDomainBlockageChecker: FakeICloudDomainBlockageChecker()
     )
-    let resetService = URLFilterResetServiceImpl(
+    return URLFilterResetServiceImpl(
         urlFilterService,
         keychainStorage,
         bloomMetadataStorage,
         fileService,
         assembler
     )
-    return (resetService, assembler)
 }
 
 // MARK: - URLFilterResetServiceTests
@@ -160,7 +157,7 @@ final class URLFilterResetServiceTests: XCTestCase {
         bloomMetadataStorage.save(URLFilterBloomMetadata(rulesCount: 10, timeUpdated: .now, tag: "tag"))
         let fileService = FakeGroupFolderFileService()
         fileService.fileExists = true
-        let (resetService, _) = makeResetService(
+        let resetService = makeResetService(
             urlFilterService: urlFilterService,
             keychainStorage: keychainStorage,
             bloomMetadataStorage: bloomMetadataStorage,
@@ -183,7 +180,7 @@ final class URLFilterResetServiceTests: XCTestCase {
         let keychainStorage = FakeKeychainStorage()
         let bloomMetadataStorage = FakeBloomMetadataStorage()
         let fileService = FakeGroupFolderFileService()
-        let (resetService, _) = makeResetService(
+        let resetService = makeResetService(
             urlFilterService: urlFilterService,
             keychainStorage: keychainStorage,
             bloomMetadataStorage: bloomMetadataStorage,
@@ -204,7 +201,7 @@ final class URLFilterResetServiceTests: XCTestCase {
         let keychainStorage = FakeKeychainStorage()
         let bloomMetadataStorage = FakeBloomMetadataStorage()
         let fileService = FakeGroupFolderFileService()
-        let (resetService, _) = makeResetService(
+        let resetService = makeResetService(
             urlFilterService: urlFilterService,
             keychainStorage: keychainStorage,
             bloomMetadataStorage: bloomMetadataStorage,
@@ -221,7 +218,7 @@ final class URLFilterResetServiceTests: XCTestCase {
     func testResetSkipsPrefilterRemovalWhenFileMissing() async {
         let fileService = FakeGroupFolderFileService()
         fileService.fileExists = false
-        let (resetService, _) = makeResetService(
+        let resetService = makeResetService(
             urlFilterService: FakeURLFilterService(),
             keychainStorage: FakeKeychainStorage(),
             bloomMetadataStorage: FakeBloomMetadataStorage(),

@@ -7,17 +7,13 @@
 //  AdguardMini
 //
 
-import Foundation
-import AML
-
 // MARK: - URLFilterStateAssembler
 
 /// Assembles the pure Swift ``URLFilterUIState`` from the platform
 /// ``URLFilterService``, the persisted protection level, and the shared
 /// bloom metadata.
 ///
-/// An `actor` so that state assembly is serialized; it owns the transient
-/// `installRequested` flag that backs ``URLFilterInfo/isInstalling``.
+/// An `actor` so that state assembly is serialized.
 actor URLFilterStateAssembler {
     private let urlFilterService: URLFilterService
     private let protectionLevelProvider: @Sendable () -> URLFilterProtectionLevel
@@ -86,24 +82,5 @@ actor URLFilterStateAssembler {
                 lastUpdate: bloomMetadata?.timeUpdated
             )
         )
-    }
-
-    /// Loads the platform configuration, logging failures instead of swallowing them.
-    ///
-    /// A failing load is a real problem (for example the extension lost its
-    /// configuration) and would otherwise be invisible in the logs. The
-    /// `unsupportedPlatform` and `configurationMissing` cases are expected:
-    /// macOS without system-wide filtering, or before the first-time setup,
-    /// so they are not logged as errors.
-    private func loadConfiguration() async -> URLFilterConfiguration? {
-        do {
-            return try await self.urlFilterService.loadConfiguration()
-        } catch URLFilterServiceError.unsupportedPlatform,
-                URLFilterServiceError.configurationMissing {
-            return nil
-        } catch {
-            LogError("URLFilter loadConfiguration failed: \(error)")
-            return nil
-        }
     }
 }

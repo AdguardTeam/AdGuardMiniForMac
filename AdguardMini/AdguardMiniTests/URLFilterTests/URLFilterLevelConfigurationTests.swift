@@ -50,6 +50,53 @@ final class URLFilterLevelConfigurationTests: XCTestCase {
         }
     }
 
+    func testCompiledDefaultEndpointsContainSchemeAndHostOnly() throws {
+        // Catches: a compiled endpoint adds a path, port, query, fragment, or trailing slash.
+        for (level, configuration) in URLFilterLevelConfiguration.compiledDefaultLevels {
+            let issuerURL = try XCTUnwrap(
+                configuration.pirPrivacyPassIssuerURL,
+                "Level \(level) must define a Privacy Pass issuer URL"
+            )
+            self.assertEndpointHasSchemeAndHostOnly(
+                configuration.pirServerURL,
+                level: level,
+                field: "pirServerURL"
+            )
+            self.assertEndpointHasSchemeAndHostOnly(
+                issuerURL,
+                level: level,
+                field: "pirPrivacyPassIssuerURL"
+            )
+        }
+    }
+
+    /// Asserts that a compiled endpoint has only a scheme and a host.
+    private func assertEndpointHasSchemeAndHostOnly(
+        _ url: URL,
+        level: URLFilterProtectionLevel,
+        field: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertEqual(url.scheme, "https", "\(level) \(field) scheme", file: file, line: line)
+        XCTAssertFalse(
+            url.host?.isEmpty ?? true,
+            "\(level) \(field) host must be non-nil and non-empty",
+            file: file,
+            line: line
+        )
+        XCTAssertEqual(url.path, "", "\(level) \(field) path", file: file, line: line)
+        XCTAssertNil(url.port, "\(level) \(field) port", file: file, line: line)
+        XCTAssertNil(url.query, "\(level) \(field) query", file: file, line: line)
+        XCTAssertNil(url.fragment, "\(level) \(field) fragment", file: file, line: line)
+        XCTAssertFalse(
+            url.absoluteString.hasSuffix("/"),
+            "\(level) \(field) must not have a trailing slash",
+            file: file,
+            line: line
+        )
+    }
+
     func testCompiledDefaultLevelsUseBuildConfigEndpoints() {
         let levels = URLFilterLevelConfiguration.compiledDefaultLevels
 
@@ -220,13 +267,37 @@ extension URLFilterLevelConfigurationTests {
         [.essential: self.makeDefaultConfiguration()]
     }
 
-    func testApplyOverridesWithPartialFieldsFallsBackToDefaults() {
+    func testEndpointOverrideKeysAreIgnoredByDecodeAndApply() throws {
+        // Catches: endpoint override keys change runtime endpoints beyond the compiled defaults.
         let defaults = self.makeDefaultConfiguration()
         var levels = self.makeLevelsDictionary()
+        let bloomURL = URL(string: "https://bloom-override.example")!
+        let json = """
+        {
+            "essential": {
+                "pir_server_url": "https://override.example",
+                "pir_privacy_pass_issuer_url": "https://issuer-override.example",
+                "pir_authentication_token": "override-token",
+                "bloom_params_url": "https://bloom-override.example"
+            }
+        }
+        """
 
+        let overrides = try JSONDecoder().decode(URLFilterLevelOverrides.self, from: Data(json.utf8))
+        let applied = URLFilterLevelConfiguration.apply(overrides.essential, to: .essential, in: &levels)
+
+        XCTAssertTrue(applied)
+        XCTAssertEqual(levels[.essential]?.pirServerURL, defaults.pirServerURL)
+        XCTAssertEqual(levels[.essential]?.pirPrivacyPassIssuerURL, defaults.pirPrivacyPassIssuerURL)
+        XCTAssertEqual(levels[.essential]?.pirAuthenticationToken, "override-token")
+        XCTAssertEqual(levels[.essential]?.bloomParamsURL, bloomURL)
+    }
+
+    func testApplyOverridesWithPartialFieldsFallsBackToDefaults() {
+        // Catches: applying a token override without a bloom URL replaces the bloom default.
+        let defaults = self.makeDefaultConfiguration()
+        var levels = self.makeLevelsDictionary()
         let overrides = URLFilterLevelOverrides.Level(
-            pirServerURL: URL(string: "https://override.example")!,
-            pirPrivacyPassIssuerURL: nil,
             pirAuthenticationToken: "override-token",
             bloomParamsURL: nil
         )
@@ -234,12 +305,9 @@ extension URLFilterLevelConfigurationTests {
         let applied = URLFilterLevelConfiguration.apply(overrides, to: .essential, in: &levels)
 
         XCTAssertTrue(applied, "Partial overrides must report that a field was applied")
-        XCTAssertEqual(levels[.essential]?.pirServerURL, URL(string: "https://override.example")!)
         XCTAssertEqual(levels[.essential]?.pirAuthenticationToken, "override-token")
-        XCTAssertEqual(
-            levels[.essential]?.pirPrivacyPassIssuerURL, defaults.pirPrivacyPassIssuerURL,
-            "Omitted override must keep the default issuer URL"
-        )
+        XCTAssertEqual(levels[.essential]?.pirServerURL, defaults.pirServerURL)
+        XCTAssertEqual(levels[.essential]?.pirPrivacyPassIssuerURL, defaults.pirPrivacyPassIssuerURL)
         XCTAssertEqual(
             levels[.essential]?.bloomParamsURL, defaults.bloomParamsURL,
             "Omitted override must keep the default bloom params URL"
@@ -247,32 +315,26 @@ extension URLFilterLevelConfigurationTests {
     }
 
     func testApplyOverridesWithAllFieldsOverridesEverything() {
+        // Catches: applying overrides drops the token or bloom params URL.
         var levels = self.makeLevelsDictionary()
+        let bloomURL = URL(string: "https://bloom-override.example")!
         let overrides = URLFilterLevelOverrides.Level(
-            pirServerURL: URL(string: "https://override.example")!,
-            pirPrivacyPassIssuerURL: URL(string: "https://issuer-override.example")!,
             pirAuthenticationToken: "override-token",
-            bloomParamsURL: URL(string: "https://bloom-override.example")!
+            bloomParamsURL: bloomURL
         )
 
         let applied = URLFilterLevelConfiguration.apply(overrides, to: .essential, in: &levels)
 
         XCTAssertTrue(applied)
-        XCTAssertEqual(levels[.essential]?.pirServerURL, overrides.pirServerURL)
-        XCTAssertEqual(levels[.essential]?.pirPrivacyPassIssuerURL, overrides.pirPrivacyPassIssuerURL)
-        XCTAssertEqual(levels[.essential]?.pirAuthenticationToken, overrides.pirAuthenticationToken)
-        XCTAssertEqual(levels[.essential]?.bloomParamsURL, overrides.bloomParamsURL)
+        XCTAssertEqual(levels[.essential]?.pirAuthenticationToken, "override-token")
+        XCTAssertEqual(levels[.essential]?.bloomParamsURL, bloomURL)
     }
 
     func testApplyOverridesWithAllNilFieldsKeepsConfiguration() {
+        // Catches: empty overrides report applied or change the configuration.
         let defaults = self.makeDefaultConfiguration()
         var levels = self.makeLevelsDictionary()
-        let overrides = URLFilterLevelOverrides.Level(
-            pirServerURL: nil,
-            pirPrivacyPassIssuerURL: nil,
-            pirAuthenticationToken: nil,
-            bloomParamsURL: nil
-        )
+        let overrides = URLFilterLevelOverrides.Level()
 
         let applied = URLFilterLevelConfiguration.apply(overrides, to: .essential, in: &levels)
 
@@ -291,11 +353,10 @@ extension URLFilterLevelConfigurationTests {
     }
 
     func testApplyOverridesForMissingLevelReportsNotApplied() {
+        // Catches: overrides insert a missing level or report applied.
         var levels: [URLFilterProtectionLevel: URLFilterLevelConfiguration] = [:]
         let overrides = URLFilterLevelOverrides.Level(
-            pirServerURL: URL(string: "https://override.example")!,
-            pirPrivacyPassIssuerURL: nil,
-            pirAuthenticationToken: nil,
+            pirAuthenticationToken: "override-token",
             bloomParamsURL: nil
         )
 
@@ -306,10 +367,11 @@ extension URLFilterLevelConfigurationTests {
     }
 
     func testOverridesDecodeUsesSnakeCaseCodingKeys() throws {
+        // Catches: snake_case CodingKeys drift from the dev-config field names.
         let json = """
         {
             "essential": {
-                "pir_server_url": "https://override.example",
+                "bloom_params_url": "https://override.example",
                 "pir_authentication_token": "override-token"
             },
             "safe": {}
@@ -318,19 +380,18 @@ extension URLFilterLevelConfigurationTests {
 
         let overrides = try JSONDecoder().decode(URLFilterLevelOverrides.self, from: Data(json.utf8))
 
-        XCTAssertEqual(overrides.essential?.pirServerURL, URL(string: "https://override.example")!)
-        XCTAssertNil(overrides.essential?.pirPrivacyPassIssuerURL)
         XCTAssertEqual(overrides.essential?.pirAuthenticationToken, "override-token")
-        XCTAssertNil(overrides.essential?.bloomParamsURL)
+        XCTAssertEqual(overrides.essential?.bloomParamsURL, URL(string: "https://override.example")!)
         XCTAssertNotNil(overrides.safe, "An empty level object is decoded as present with all fields nil")
         XCTAssertNil(overrides.family)
     }
 
     func testOverridesDecodeRejectsMalformedLevel() throws {
+        // Catches: a malformed bloom params URL is ignored instead of aborting the whole decode.
         let json = """
         {
             "essential": {
-                "pir_server_url": 12345,
+                "bloom_params_url": 12345,
                 "pir_authentication_token": "override-token"
             }
         }

@@ -15,15 +15,13 @@ import AML
 private func makeState(
     enabled: Bool = true,
     status: URLFilterRawStatus = .running,
-    serverURL: URL? = URL(string: "https://server.example"),
-    issuerURL: URL? = URL(string: "https://issuer.example"),
+    isInstalled: Bool = true,
     lastDisconnectError: URLFilterError? = nil
 ) -> URLFilterState {
     URLFilterState(
         enabled: enabled,
         status: status,
-        serverURL: serverURL,
-        issuerURL: issuerURL,
+        isInstalled: isInstalled,
         lastDisconnectError: lastDisconnectError
     )
 }
@@ -37,7 +35,6 @@ private final class FakeURLFilterService: URLFilterService, @unchecked Sendable 
 
     func start() async {}
     func refreshInstalledState() async {}
-    func loadConfiguration() async throws -> URLFilterConfiguration? { nil }
     func removeConfiguration() async throws {}
     func setEnabledByUser(_: Bool) async throws {}
     func reconcile() async {}
@@ -353,37 +350,44 @@ final class URLFilterStateAssemblerTests: XCTestCase {
 
     // MARK: Installation state
 
-    func testIsInstalledWhenServerAndIssuerURLsAreSet() async {
-        let service = FakeURLFilterService()
-        service.state = makeState(
-            serverURL: URL(string: "https://server.example"),
-            issuerURL: URL(string: "https://issuer.example")
+    func testConfigurationPresenceRequiresMatchingControlProviderBundleIdentifier() {
+        // Catches: presence accepts a missing or foreign control-provider identifier.
+        XCTAssertFalse(
+            URLFilterConfigurationPresence.isPresent(controlProviderBundleIdentifier: nil)
         )
+        XCTAssertFalse(
+            URLFilterConfigurationPresence.isPresent(
+                controlProviderBundleIdentifier: "com.example.other.extension"
+            )
+        )
+        XCTAssertTrue(
+            URLFilterConfigurationPresence.isPresent(
+                controlProviderBundleIdentifier: BuildConfig.AG_NETWORK_EXTENSION_BUNDLEID
+            )
+        )
+    }
+
+    func testInstalledPropagatesFromStateWhenFilterDisabled() async {
+        // Catches: assembler drops the installed state when the filter is disabled.
+        let service = FakeURLFilterService()
+        service.state = makeState(enabled: false, isInstalled: true)
         let assembler = makeAssembler(service: service)
 
         let state = await assembler.makeState()
 
+        XCTAssertFalse(state.enabled)
         XCTAssertTrue(state.isInstalled)
     }
 
-    func testNotInstalledWhenServerURLIsMissing() async {
+    func testNotInstalledPropagatesFromState() async {
+        // Catches: assembler reports an uninstalled configuration as installed.
         let service = FakeURLFilterService()
-        service.state = makeState(serverURL: nil)
+        service.state = makeState(isInstalled: false)
         let assembler = makeAssembler(service: service)
 
         let state = await assembler.makeState()
 
         XCTAssertFalse(state.isInstalled)
-    }
-
-    func testInstalledWhenOnlyServerURLIsSet() async {
-        let service = FakeURLFilterService()
-        service.state = makeState(issuerURL: nil)
-        let assembler = makeAssembler(service: service)
-
-        let state = await assembler.makeState()
-
-        XCTAssertTrue(state.isInstalled)
     }
 
     // MARK: Bloom metadata
@@ -418,6 +422,7 @@ final class URLFilterStateAssemblerTests: XCTestCase {
     // MARK: Installed state resolver
 
     func testInstalledStateResolverReportsTheVisibleState() {
+        // Catches: resolver reports the hidden state or ignores the installed marker.
         XCTAssertFalse(
             URLFilterInstalledStateResolver.isInstalled(
                 cachedState: nil,
@@ -435,13 +440,13 @@ final class URLFilterStateAssemblerTests: XCTestCase {
         XCTAssertFalse(
             URLFilterInstalledStateResolver.isInstalled(
                 cachedState: makeState(),
-                settledState: makeState(serverURL: nil),
+                settledState: makeState(isInstalled: false),
                 isPublishingSuspended: true
             )
         )
         XCTAssertTrue(
             URLFilterInstalledStateResolver.isInstalled(
-                cachedState: makeState(serverURL: nil),
+                cachedState: makeState(isInstalled: false),
                 settledState: makeState(),
                 isPublishingSuspended: true
             )
